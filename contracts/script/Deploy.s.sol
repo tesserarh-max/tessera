@@ -11,7 +11,7 @@ import {QuantumCheck, ITesseraFactory, ISubVaultFactory} from "../src/QuantumChe
 
 /// Deploys Sentinel (no canaries unless CANARY is set), the factory, the identity registry and $TSRA.
 /// Env: PRIVATE_KEY (deployer), TSRA_RECIPIENT (optional, defaults to deployer),
-///      CANARY / CANARY_BASELINE (optional, one copper canary address and its wei baseline).
+///      SKIP_TSRA (optional, true to leave $TSRA out), CANARY / CANARY_BASELINE (optional, one copper canary address and its wei baseline).
 contract Deploy is Script {
     function run() external {
         uint256 pk = vm.envUint("PRIVATE_KEY");
@@ -32,7 +32,7 @@ contract Deploy is Script {
         Sentinel sentinel = new Sentinel(a, b, l);
         TesseraFactory factory = new TesseraFactory(sentinel);
         IdentityRegistry registry = new IdentityRegistry();
-        TSRA token = new TSRA(recipient);
+        address token = vm.envOr("SKIP_TSRA", false) ? address(0) : address(new TSRA(recipient));
         SubVaultFactory subs = new SubVaultFactory();
         QuantumCheck qc = new QuantumCheck(ITesseraFactory(address(factory)), ISubVaultFactory(address(subs)));
         vm.stopBroadcast();
@@ -40,7 +40,7 @@ contract Deploy is Script {
         console2.log("Sentinel        ", address(sentinel));
         console2.log("TesseraFactory  ", address(factory));
         console2.log("IdentityRegistry", address(registry));
-        console2.log("TSRA            ", address(token));
+        console2.log("TSRA            ", token);
         console2.log("SubVaultFactory ", address(subs));
         console2.log("QuantumCheck    ", address(qc));
     }
