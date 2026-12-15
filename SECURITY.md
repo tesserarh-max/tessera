@@ -1,6 +1,6 @@
 # Security policy
 
-Tessera runs live on Robinhood Chain **testnet**, with every contract verified, tested and formally checked.
+Tessera runs live on Robinhood Chain **mainnet**, with every contract tested and formally checked, and a free testnet playground.
 
 ## Reporting a vulnerability
 
@@ -26,4 +26,4 @@ Valid reports are credited in the advisory and the README, unless you ask otherw
 
 ## Safe harbour
 
-Testing on testnet, against your own vaults, in good faith, is welcome. Please keep tests to your own vaults and go easy on the public RPC.
+Testing on testnet or mainnet, against your own vaults, in good faith, is welcome. Please keep tests to your own vaults and go easy on the public RPC.

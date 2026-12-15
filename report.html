@@ -42,7 +42,7 @@
   <p class="note" style="margin-top:10px">Owner commands are the expensive part; turn on the <a href="docs.html#vault">gas tank</a> to let the vault refund them. Agent calls, the everyday path, cost about as much as a token transfer.</p></div>
 
   <div class="card" style="margin-top:20px"><h3>Known issues</h3><ul style="margin-top:8px">
-  <li>Runs on testnet; the external audit comes before mainnet.</li>
+  <li>Live on mainnet after every check above passed on testnet; the external audit is the next milestone.</li>
   <li>Under <span class="mono">--gas-report</span>, Foundry runs each call as its own transaction and drops the test's gas price, so <span class="mono" style="word-break:break-all">test_GasTankRefundsOwnerWithinLimits</span> sees a refund of 0 and fails in that mode only. It passes in a normal run.</li>
   <li>Building the 1,024-key tree takes about 9 seconds in Node and longer on phones. The wizard tells you it is working while it runs.</li>
   <li>Post-quantum identities (ML-DSA-44) are verified off chain; the vault itself uses HashSig. See the <a href="docs.html#pq-lock">post-quantum lock</a> for why.</li></ul></div>

@@ -1,6 +1,6 @@
 # Audit package
 
-Everything an external auditor needs to start. Status: **open for review**, live on Robinhood Chain testnet.
+Everything an external auditor needs to start. Status: **open for review**, live on Robinhood Chain mainnet (chain 4663) after passing on testnet.
 
 ## Scope (737 lines of Solidity, solc 0.8.28, no dependencies, no proxies, no admin keys)
 

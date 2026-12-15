@@ -1,6 +1,6 @@
 name: Sentinel watch (public)
 
-# Every hour, read the Sentinel canary on Robinhood Chain testnet.
+# Every hour, read the Sentinel canary on Robinhood Chain mainnet.
 # If it is drained or tripped, open a GitHub issue so everyone watching the repo is told.
 on:
   schedule:
@@ -32,5 +32,5 @@ jobs:
           open=$(gh issue list --label sentinel-alarm --state open --json number -q length)
           if [ "$open" = "0" ]; then
             gh label create sentinel-alarm --color B60205 --force
-            gh issue create --label sentinel-alarm --title "Sentinel canary moved: possible ECDSA break" --body "The Tessera Sentinel canary on Robinhood Chain testnet was drained or tripped. Vaults that follow the Sentinel can now be frozen by anyone. Check https://tesseravault.xyz/monitor.html"
+            gh issue create --label sentinel-alarm --title "Sentinel canary moved: possible ECDSA break" --body "The Tessera Sentinel canary on Robinhood Chain mainnet was drained or tripped. Vaults that follow the Sentinel can now be frozen by anyone. Check https://tesseravault.xyz/monitor.html"
           fi
