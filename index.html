@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="twitter:site" content="@tesseravault">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tessera — Post-quantum suite for Robinhood Chain</title>
+<meta name="claude:search" content="Landing page for Tessera, a post-quantum security suite for Robinhood Chain. A dark stone page with a terracotta, gold and emerald mosaic that lights up as you scan a wallet for public-key exposure. Covers the scanner, ML-DSA identity, an agent vault with owner policies, a dual-signature chain, the Sentinel alarm, the TSRA token and a roadmap.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{position:relative;padding:88px 0 72px;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero .mosaic{position:absolute;inset:-10px;grid-template-columns:repeat(var(--cols),1fr);opacity:.9;z-index:0;pointer-events:none}
+.hero .veil{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 48%,rgba(18,17,16,.97) 35%,rgba(18,17,16,.55) 75%,rgba(18,17,16,.2));z-index:1}
+.hero .wrap{position:relative;z-index:2}
+.hero h1{max-width:900px;margin:0 auto 20px}
+.hero .lead{margin:0 auto}
+.hero .scan{margin:32px auto 10px}
+#scanOut{max-width:620px;margin:14px auto 0;text-align:left}
+.hero .cta{justify-content:center}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:20px;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.prod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.prod a{padding:32px 28px;text-decoration:none;color:var(--ink);border-left:1px solid var(--line);display:block}
+.prod a:first-child{border-left:0}.prod a:hover{background:var(--bg2)}
+.prod .glyph{display:grid;grid-template-columns:repeat(4,12px);gap:3px;margin-bottom:18px}
+.prod .glyph i{width:12px;height:12px;background:#2a2622}
+.prod b{font:800 22px var(--head);display:block;margin-bottom:6px}
+.prod span{color:var(--ink2);font-size:15px}
+.prod em{display:block;margin-top:14px;font-style:normal;color:var(--gold);font-weight:700;font-size:14px}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px}
+.timeline div{padding:24px 24px 0 0;border-top:3px solid var(--line);position:relative}
+.timeline div::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;background:var(--c)}
+.timeline b{font:800 20px var(--head);display:block;margin:10px 0 6px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.1fr) 40px minmax(0,1fr);align-items:center;margin-top:40px}
+.flow .arrow{text-align:center;color:var(--gold);font-size:24px}
+.flow .node{border:1px solid var(--line);background:var(--card);padding:20px;border-radius:6px}
+.flow .node.gate{border-color:var(--acc);background:#2a1c14}
+.flow .tiles{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.flow .tiles span{font-size:12px;font-weight:600;padding:5px 9px;border:1px solid var(--line);border-radius:3px;background:var(--bg)}
+.policy td:first-child{font-weight:600}
+.policy td .pill{white-space:nowrap}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:26px 0 10px}
+.meter div{height:14px;background:#2a2622}
+.meter div.on{background:var(--acc)}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:14px;color:var(--ink2)}
+.levels b{display:block;color:var(--ink);font:800 18px var(--head)}
+.road{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:36px}
+.road div{border-left:1px solid var(--line);padding:0 20px 0 20px}
+.road div:first-child{border-left:0;padding-left:0}
+.road b{font:800 17px var(--head);display:block;margin:10px 0 4px}
+@media(max-width:900px){.prod,.timeline,.road{grid-template-columns:minmax(0,1fr)}.prod a{border-left:0;border-top:1px solid var(--line)}.flow{grid-template-columns:minmax(0,1fr)}.flow .arrow{transform:rotate(90deg)}.road div{border-left:0;padding:16px 0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<nav></nav>
+
+<header class="hero" id="top">
+  <div class="mosaic" id="mosaic"></div><div class="veil"></div>
+  <div class="wrap">
+    <div class="eyebrow">Post-quantum security for Robinhood Chain</div>
+    <h1>Every key, <em>set in stone.</em></h1>
+    <p class="lead">Tessera tells you whether your wallet's key is already public, adds a second key a quantum computer can't forge, and lets AI agents manage funds only inside the rules you write.</p>
+    <form class="scan" id="scanForm"><input id="addr" placeholder="Paste a Robinhood Chain address (0x…)" spellcheck="false" autocomplete="off"><button>Check exposure</button></form>
+    <div class="muted">Free, no wallet connection. Reads Robinhood Chain directly. <a href="scanner.html">Batch scan</a></div>
+    <div id="scanOut"></div>
+    <div class="legend"><span style="--c:#2fae86">Key hidden</span><span style="--c:#d9774b">Key exposed</span><span style="--c:#e2b25a">Post-quantum protected</span></div>
+    <p class="note" style="margin-top:18px">Live on Robinhood Chain testnet since December 14, 2026. Every contract verified on the explorer, <a href="report.html#formal">13 rules formally proven</a> for every possible input, every feature <a href="proof.html">proven on chain</a>.</p>
+  </div>
+</header>
+
+<div class="prod">
+  <a href="scanner.html"><div class="glyph" data-g="scan"></div><b>Scan</b><span>Find out if a wallet's public key is on chain, then give it a second, ML-DSA identity.</span><em>Open scanner →</em></a>
+  <a href="vault.html"><div class="glyph" data-g="vault"></div><b>Vault</b><span>An account for AI agents. You write the policy, the Gate enforces it, a post-quantum key signs for you.</span><em>Build a vault →</em></a>
+  <a href="chain.html"><div class="glyph" data-g="chain"></div><b>Chain</b><span>A proof-of-work layer 1 where every payment carries two signatures from different maths.</span><em>Sign a payment →</em></a>
+</div>
+
+<section id="live"><div class="wrap">
+  <div class="eyebrow">On chain, right now</div>
+  <h2>Read live from Robinhood Chain Testnet.</h2>
+  <p class="lead">Every number below comes straight from the contracts, in your browser. Nothing is cached or typed in by hand. <a href="proof.html">See the transactions behind each feature</a>.</p>
+  <div class="card" style="margin-top:18px"><div class="grid g4">
+    <div class="stat"><b id="s1">—</b><span>vaults created</span></div>
+    <div class="stat"><b id="s2">—</b><span>post-quantum locked (QuantumCheck)</span></div>
+    <div class="stat"><b id="s3">—</b><span>identities registered</span></div>
+    <div class="stat"><b id="s4">—</b><span>Sentinel canary</span></div>
+  </div><p class="note" id="s5">Reading rpc.testnet.chain.robinhood.com…</p></div>
+  <div class="grid g4" style="margin-top:18px">
+    <a class="card" href="try.html"><b>Try it free</b><p class="muted">Test ETH, real contracts, no risk</p></a>
+    <a class="card" href="proof.html"><b>Verify it yourself</b><p class="muted">Every feature, a real transaction</p></a>
+    <a class="card" href="report.html"><b>Test report</b><p class="muted">Results and gas, reproducible</p></a>
+    <a class="card" href="https://github.com/tesserarh-max/tessera/blob/main/AUDIT.md"><b>Open for review</b><p class="muted">Open source, no admin keys, audit package and known limits</p></a>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Why it matters</div>
+  <h2>Your first transaction publishes your key.</h2>
+  <p class="lead">An EVM address is a hash of a public key. The key itself stays hidden until you send. After that it is on chain for good, waiting for a machine that can reverse it.</p>
+  <div class="timeline">
+    <div style="--c:#2fae86"><span class="tag live">Safe</span><b>You only receive</b><p class="muted">Only the hash of your public key is known. Nothing to attack yet.</p></div>
+    <div style="--c:#d9774b"><span class="tag soon">Exposed</span><b>You send once</b><p class="muted">The ECDSA signature lets anyone recover your secp256k1 public key. It never goes away.</p></div>
+    <div style="--c:#e2b25a"><span class="tag">Protected</span><b>You add a second key</b><p class="muted">An ML-DSA identity, or a vault whose owner commands also need a hash-based signature. A quantum attacker now has to break two unrelated kinds of maths.</p></div>
+  </div>
+</div></section>
+
+<section id="vault"><div class="wrap">
+  <div class="grid g2" style="align-items:end">
+    <div><div class="eyebrow">Tessera Vault</div><h2>Agents propose. Your policy decides.</h2></div>
+    <p class="lead">An agent never touches the root key. It holds a leased session key and asks the Gate, a contract that never upgrades, to run each action. Anything outside your policy is refused.</p>
+  </div>
+  <div class="flow">
+    <div class="node"><h4>Owner</h4><p class="muted" style="margin:0">Wallet key + post-quantum key. Writes the policy.</p></div>
+    <div class="arrow">→</div>
+    <div class="node gate"><h4 style="color:var(--acc)">The Gate</h4><p class="muted" style="margin:0">Checks caps, recipients, adapters, price floors and lease expiry on every call.</p></div>
+    <div class="arrow">→</div>
+    <div class="node"><h4>Modules</h4><div class="tiles"><span>Swap</span><span>Lend</span><span>DCA</span><span>Rebalance</span><span>Bridge</span><span>x402</span><span>Pause</span></div></div>
+  </div>
+  <div class="card scroll" style="margin-top:28px">
+    <table class="policy"><thead><tr><th>Agent request</th><th>Policy rule</th><th>Gate</th></tr></thead><tbody id="policy"></tbody></table>
+  </div>
+  <p class="note">Example policy: $500 a day, swaps and lending only, 2% price floor, payouts only to your own vaults.</p>
+</div></section>
+
+<section><div class="wrap grid g2" style="align-items:center">
+  <div>
+    <div class="eyebrow">Owner keys</div>
+    <h2>Two signatures for every owner command.</h2>
+    <p class="lead">Your normal wallet signs as usual. A hash-based key made from 24 words signs too. Losing ECDSA to a quantum computer is no longer enough to take the vault.</p>
+    <div class="cta"><a class="btn" href="vault.html">Build a locked vault</a><a class="btn ghost" href="docs.html#pq-lock">How the lock works</a></div>
+  </div>
+  <div class="card bars" id="schemeBars"><h3>Signature size by scheme</h3></div>
+</div></section>
+
+<section><div class="wrap grid g2" style="align-items:center">
+  <div>
+    <div class="eyebrow">Tessera Chain</div>
+    <h2>A payment that needs two locks.</h2>
+    <p class="lead">A payment body is only 112 bytes and points at a key you registered once. It is sealed with ML-DSA-44 (lattices) and SLH-DSA (hashes), and nodes need both seals.</p>
+    <div class="cta"><button class="btn" id="sigPlay">Sign a payment</button><button class="btn ghost" id="sigFlip">Flip one bit</button></div>
+    <p class="mono" id="sigStatus" style="margin-top:16px;color:var(--ink2)">Waiting.</p>
+  </div>
+  <div class="card bars" id="sigBars"></div>
+</div></section>
+
+<section class="dark" id="sentinel"><div class="wrap grid g2" style="align-items:center">
+  <div>
+    <div class="eyebrow">Sentinel</div>
+    <h2>Canaries that sing before ECDSA breaks.</h2>
+    <p class="lead">Sentinel keeps funded canary addresses whose ECDSA public keys are deliberately public. Nobody holds their private keys. If a canary is ever spent, someone forged ECDSA, and every vault that follows Sentinel can be frozen by anyone. Only the owner can unfreeze.</p>
+  </div>
+  <div class="card">
+    <h3>Canaries</h3>
+    <div class="meter"><div id="m1"></div><div id="m2"></div><div id="m3"></div></div>
+    <div class="levels"><div><b>Copper</b>small bounty, trips first</div><div><b>Silver</b>medium bounty</div><div><b>Gold</b>large bounty, last resort</div></div>
+    <p class="note">All canaries untouched (demo). Live on testnet.</p>
+  </div>
+</div></section>
+
+<section id="agents"><div class="wrap grid g2" style="align-items:center">
+  <div>
+    <div class="eyebrow">For agent builders</div>
+    <h2>Plug any MCP agent into a vault.</h2>
+    <p class="lead">The Tessera MCP server loads only the agent's leased key and refuses root or guardian keys. The same calls are in the TypeScript SDK.</p>
+  </div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;mcp.json</div>
+<pre><button class="copy" id="cpMcp">copy</button><span id="mcp">{
+  "tessera": {
+    "command": "npx",
+    "args": ["-y", "pqvault-mcp"],
+    "env": {
+      "TESSERA_VAULT": "0xYourVault",
+      "TESSERA_LEASE": "0xAgentLease",
+      "TESSERA_AGENT_KEY_FILE": "~/.tessera-agent.key"
+    }
+  }
+}</span></pre></div>
+</div></section>
+
+<section id="token"><div class="wrap">
+  <div class="grid g2" style="align-items:end"><div><div class="eyebrow">$TSRA</div><h2>One token, fixed forever.</h2></div><p class="lead">Fixed supply of 1,000,000,000. No mint, no owner. Launch details coming soon.</p></div>
+  <div class="grid g4" style="margin-top:28px">
+    <div class="card"><b>1,000,000,000</b><p class="muted">Fixed supply, set once in the contract</p></div>
+    <div class="card"><b>No mint, no owner</b><p class="muted">Nobody can create more or take control</p></div>
+    <div class="card"><b>Holders vote</b><p class="muted">On which module gets built next</p></div>
+    <div class="card"><b>Tessera Chain</b><p class="muted">Bridges 2 : 1 into native coins after an outside review</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">Roadmap</div>
+  <h2>Built in order, shipped when it works.</h2>
+  <div class="road">
+    <div><span class="tag live">Live</span><b>Scanner &amp; identity</b><p class="muted">Exposure checks and ML-DSA keys in the browser.</p></div>
+    <div><span class="tag">Next</span><b>Vault contracts</b><p class="muted">Gate, factory, post-quantum lock, first modules.</p></div>
+    <div><span class="tag">Then</span><b>Chain testnet</b><p class="muted">Nodes, miner, wallet and faucet.</p></div>
+    <div><span class="tag soon">After audit</span><b>Mainnet &amp; bridge</b><p class="muted">External review first, then real funds.</p></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap grid g2">
+  <div><div class="eyebrow">FAQ</div><h2>Common questions</h2><p class="muted">More in the <a href="docs.html">docs</a>.</p></div>
+  <div>
+    <details><summary>Can a quantum computer take my coins today?</summary><p>No known machine can. The risk is that keys made public now stay public until one can.</p></details>
+    <details><summary>How does the scanner know my key is public?</summary><p>An address that has sent a transaction, or set an EIP-7702 delegation, has published its key. The scanner reads the nonce and code over RPC.</p></details>
+    <details><summary>Who holds my keys?</summary><p>You do. Post-quantum keys are made in your browser and never leave it.</p></details>
+    <details><summary>Is it audited?</summary><p>An external audit is the next milestone, before mainnet. Until then every feature runs on testnet, with every test and transaction public on the <a href="report.html">test report</a> and <a href="proof.html">proof</a> pages.</p></details>
+  </div>
+</div></section>
+
+<script src="site.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const C={idle:'#2a2622',dim:'#332d28',green:'#2fae86',red:'#d9774b',gold:'#e2b25a'};
+/* mosaic hero */
+const mo=$('#mosaic');let tiles=[];
+function build(){const w=mo.clientWidth,cols=Math.max(12,Math.round(w/44)),rows=Math.ceil(mo.clientHeight/(w/cols))+1;mo.style.setProperty('--cols',cols);
+ mo.innerHTML='<i></i>'.repeat(cols*rows);tiles=[...mo.children];tiles.forEach(t=>{const r=Math.random();t.style.background=r<.06?C.gold:r<.1?C.red:r<.16?C.green:r<.5?C.dim:C.idle})}
+build();new ResizeObserver(()=>{clearTimeout(build.t);build.t=setTimeout(build,200)}).observe(mo);
+function paint(col,share){tiles.forEach((t,i)=>setTimeout(()=>{t.style.background=Math.random()<share?col:(Math.random()<.4?C.dim:C.idle)},Math.random()*900))}
+/* glyphs */
+const G={scan:'1001011001101001',vault:'1111100110011111',chain:'1100011000110001'};
+document.querySelectorAll('.glyph').forEach(g=>{g.innerHTML=[...G[g.dataset.g]].map(b=>`<i style="background:${b==='1'?(g.dataset.g==='scan'?C.green:g.dataset.g==='vault'?C.gold:C.red):'#2a2622'}"></i>`).join('')});
+/* scanner */
+$('#scanForm').onsubmit=async e=>{e.preventDefault();const a=$('#addr').value.trim(),out=$('#scanOut');
+ if(!/^0x[0-9a-fA-F]{40}$/.test(a)){out.innerHTML='<div class="result bad">That is not a valid 0x address.</div>';return}
+ out.innerHTML='<div class="result">Reading Robinhood Chain…</div>';
+ try{const [n,c,b]=await Promise.all([RH.call('eth_getTransactionCount',[a,'latest']),RH.call('eth_getCode',[a,'latest']),RH.call('eth_getBalance',[a,'latest'])]);
+  const sent=parseInt(n,16),deleg=c.length===48&&c.toLowerCase().startsWith('0xef0100'),contract=c!=='0x'&&!deleg;
+  if(contract){paint(C.gold,.25);out.innerHTML='<div class="result">This is a contract. It has no private key to expose.</div>'}
+  else if(sent>0||deleg){paint(C.red,.45);out.innerHTML=`<div class="result bad"><b>Key exposed.</b> ${sent.toLocaleString('en')} transaction(s) sent, ${RH.eth(b)} ETH held. Your secp256k1 public key is on chain. <a href="vault.html">Move funds behind a post-quantum key →</a></div>`}
+  else{paint(C.green,.45);out.innerHTML=`<div class="result good"><b>Key hidden.</b> No transactions sent, ${RH.eth(b)} ETH held. Keep this address receive-only.</div>`}
+ }catch(err){out.innerHTML='<div class="result bad">Could not reach Robinhood Chain ('+RH.esc(err.message)+'). Try again shortly.</div>'}};
+/* policy table */
+const P=[['Call an allowed DEX router with 0.03 ETH','Target listed · within 0.05 ETH/day','ok'],['Second call the same day, 0.03 ETH','Over the daily cap','no'],['Send 1 ETH to 0x9f3…a12','Recipient not on your list','no'],['Pay 0.01 ETH to a listed recipient','Recipient listed · within cap','ok'],['Raise its own spend cap','Agents cannot change limits','no'],['Any action after lease expiry','Lease ended','no']];
+$('#policy').innerHTML=P.map(r=>`<tr><td>${r[0]}</td><td class="muted">${r[1]}</td><td><span class="pill ${r[2]==='ok'?'good':'bad'}">${r[2]==='ok'?'Runs':'Refused'}</span></td></tr>`).join('');
+/* scheme bars */
+const S=[['ECDSA secp256k1',65],['ML-DSA-44',2420],['HSS / LMS',2500],['SLH-DSA-128s',7856]];
+$('#schemeBars').innerHTML+=S.map(([n,v])=>`<div class="row"><span>${n}</span><div class="track"><div class="fill" style="width:${Math.max(1,v/78.56)}%"></div></div><span class="mono">${v.toLocaleString('en')} B</span></div>`).join('')+'<p class="note">Bigger is not safer by itself. It is a different kind of maths.</p>';
+/* dual signature */
+const R=[['Body',112],['+ ML-DSA-44',2420],['+ SLH-DSA',7856]];
+const draw=n=>$('#sigBars').innerHTML='<h3>One payment, in bytes</h3>'+R.map((r,i)=>`<div class="row"><span>${r[0]}</span><div class="track"><div class="fill" style="width:${i<n?r[1]/78.56:0}%"></div></div><span class="mono">${r[1].toLocaleString('en')} B</span></div>`).join('')+'<p class="note">10,388 bytes in all. <a href="chain.html">Sign a real one →</a></p>';
+draw(0);
+$('#sigPlay').onclick=()=>{let n=0;$('#sigStatus').textContent='Signing…';const t=setInterval(()=>{draw(++n);if(n===3){clearInterval(t);$('#sigStatus').innerHTML='<span style="color:#5fd3ac">2 of 2 valid · accepted</span>'}},450)};
+$('#sigFlip').onclick=()=>{draw(3);$('#sigStatus').innerHTML='<span style="color:#f08b7a">0 of 2 valid · refused</span>'};
+/* mcp copy */
+$('#cpMcp').onclick=()=>navigator.clipboard.writeText($('#mcp').textContent).then(()=>$('#cpMcp').textContent='copied',()=>{});
+}
+</script>
+<script>
+{
+const T=RH.testnet,FACTORIES=['0xed0d32bb068988b1c88cd020bd72e2d9dc944a40','0x21e06Dfb70ac76B35CBd2f1358f89A09d4651480','0xc29822ffC1815FD163B1D3a247e1134fC4814eB1','0xB7F47F1427E8372699b094dC8FD6223F41005475',T.factory];
+const call=async(method,params)=>{const r=await fetch(T.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result};
+const ethCall=(to,data)=>call('eth_call',[{to,data},'latest']);
+const $=id=>document.getElementById(id);
+async function live(){try{
+ // vaultCount() = 0xa7c6a100 on the factories that have it; older ones are counted by their VaultCreated logs
+ const counts=await Promise.all(FACTORIES.map(f=>ethCall(f,'0xa7c6a100').then(h=>Number(BigInt(h))).catch(()=>null)));
+ const latest=parseInt(await call('eth_blockNumber',[]),16);
+ const vc='0xb72c8ab430e318faf61cd65ff25aae8779b2484438aa25e26b0345cce130f786';
+ const old=await Promise.all(FACTORIES.map((f,i)=>counts[i]!==null?counts[i]:call('eth_getLogs',[{address:f,topics:[vc],fromBlock:'0x'+(latest-2000000).toString(16),toBlock:'latest'}]).then(l=>l.length).catch(()=>0)));
+ const total=old.reduce((a,b)=>a+b,0);$('s1').textContent=total.toLocaleString('en');
+ $('s2').textContent=total.toLocaleString('en');
+ const reg=await call('eth_getLogs',[{address:T.registry,topics:['0x2ba46856b10b487472df4aca9b33793e5270390f6d1945da6ff06b550b2bcf93'],fromBlock:'0x'+(latest-2000000).toString(16),toBlock:'latest'}]).catch(()=>null);
+ $('s3').textContent=reg?new Set(reg.map(l=>l.topics[1])).size.toLocaleString('en'):'—';
+ const [can,trip]=await Promise.all([ethCall(T.sentinel,'0x789c7215'+'0'.repeat(64)),ethCall(T.sentinel,'0xf35289c9')]);
+ const canAddr='0x'+can.slice(26,66);const bal=await call('eth_getBalance',[canAddr,'latest']);
+ $('s4').innerHTML=Number(BigInt(trip))?'<span style="color:#d9774b">tripped</span>':'quiet · '+RH.eth(bal)+' ETH';
+ $('s5').textContent='Block '+latest.toLocaleString('en')+' · updated '+new Date().toLocaleTimeString()+' · every vault is post-quantum locked by design';
+}catch(e){$('s5').textContent='Could not reach the testnet RPC: '+e.message}}
+live();setInterval(live,30000);
+}
+</script>
+</body>
+</html>

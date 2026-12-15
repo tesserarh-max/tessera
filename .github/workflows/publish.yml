@@ -1,0 +1,65 @@
+name: Publish npm packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write   # npm provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Contract tests
+        working-directory: contracts
+        run: forge test
+
+      - name: Install packages
+        working-directory: packages
+        run: npm install
+
+      - name: SDK tests
+        working-directory: packages/sdk
+        run: npm test && npm run e2e
+
+      - name: MCP smoke test
+        working-directory: packages/mcp
+        run: node test/smoke.mjs
+
+      - name: Publish pqvault-sdk
+        working-directory: packages/sdk
+        run: |
+          V=$(node -p "require('./package.json').name+'@'+require('./package.json').version")
+          if npm view "$V" version >/dev/null 2>&1; then echo "$V is already on npm, skipping"; else npm publish --access public --provenance; fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Publish pqvault-mcp
+        working-directory: packages/mcp
+        run: |
+          V=$(node -p "require('./package.json').name+'@'+require('./package.json').version")
+          if npm view "$V" version >/dev/null 2>&1; then echo "$V is already on npm, skipping"; else npm publish --access public --provenance; fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Watcher tests
+        working-directory: packages/watch
+        run: npm test
+
+      - name: Publish pqvault-watch
+        working-directory: packages/watch
+        run: |
+          V=$(node -p "require('./package.json').name+'@'+require('./package.json').version")
+          if npm view "$V" version >/dev/null 2>&1; then echo "$V is already on npm, skipping"; else npm publish --access public --provenance; fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor — Tessera</title>
+<meta name="claude:search" content="Tessera Monitor watches Robinhood Chain wallets and Tessera vaults from the browser and alerts when a key becomes exposed, funds move, a guardian recovery starts, a vault freezes, keys run low or the Sentinel canary trips.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Monitor</div>
+  <h1>Watch wallets and vaults</h1>
+  <p class="lead">Add addresses and keep this tab open. Every 30 seconds Tessera reads the chain and tells you when something that matters changes.</p>
+  <p class="warn" style="margin-top:18px">Runs in your browser only: no account, no server, nothing sent anywhere. Alerts stop when the tab closes. Wallets are read on mainnet (4663); Tessera vaults on testnet (46630).</p>
+
+  <div class="card" style="margin-top:24px">
+    <form id="add" class="grid g2" style="align-items:end">
+      <label class="field" style="margin:0"><span>Address (wallet or Tessera vault)</span><input id="a" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+      <label class="field" style="margin:0"><span>Label (optional)</span><input id="l" placeholder="My savings"></label>
+    </form>
+    <div class="cta" style="margin-top:12px"><button class="btn" id="addBtn">Watch</button><button class="btn ghost" id="notif">Turn on notifications</button><button class="btn ghost" id="now">Check now</button></div>
+    <p class="note" id="st">—</p>
+  </div>
+
+  <div class="grid g2" style="margin-top:20px;align-items:start">
+    <div class="card"><h3>Watching</h3><div id="list" style="margin-top:10px"></div></div>
+    <div class="card"><h3>Alerts</h3><div id="alerts" class="hex" style="margin-top:10px;max-height:420px">No alerts yet.</div><button class="btn ghost sm" id="clr" style="margin-top:10px">Clear</button></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Alerts when this tab is closed</h3>
+    <p class="muted" style="margin-top:6px">Run the same checks around the clock on your own computer or server, and get the alert in Telegram, the free ntfy phone app, Discord, Slack or any webhook. Nothing goes through Tessera.</p>
+    <pre class="hex" style="margin-top:8px">export TELEGRAM_BOT_TOKEN=…  TELEGRAM_CHAT_ID=…   # or NTFY_TOPIC=my-secret-topic
+npx pqvault-watch --test
+npx pqvault-watch <span id="cmdAddrs">0xYourWallet 0xYourVault</span></pre>
+    <p class="note" style="margin-top:8px">Setup for each channel: <a href="https://github.com/tesserarh-max/tessera/tree/main/packages/watch" target="_blank" rel="noopener">pqvault-watch</a>. The public Sentinel is also checked hourly by GitHub; if the canary moves, an issue opens on the repository, so <b>Watch</b> the repo to be told.</p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>What it watches</h3>
+    <table><tr><th>For</th><th>Alert when</th></tr>
+    <tr><td>Any wallet</td><td>Its public key becomes exposed (first outgoing transaction) · balance drops · it gets EIP-7702 delegated code</td></tr>
+    <tr><td>Tessera vault</td><td>A guardian recovery is proposed or becomes ready · the vault freezes or unfreezes · owner changes · fewer than 50 one-time keys left · balance drops</td></tr>
+    <tr><td>Everyone</td><td>The Sentinel canary is drained or tripped (a sign that ECDSA may be broken)</td></tr></table>
+  </div>
+</div></main>
+<script src="site.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),M=RH.mainnet,T=RH.testnet,KEY='tessera-monitor',LOGK='tessera-monitor-log';
+const rpc=async(url,method,params)=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result};
+const call=(to,data)=>rpc(T.rpc,'eth_call',[{to,data},'latest']);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let items=load(KEY,[]),log=load(LOGK,[]),sentinel=null;
+const word=w=>'0'.repeat(64-w.length)+w,addrWord=a=>word(a.slice(2).toLowerCase());
+// selectors
+const S={isVault:'0x652b9b41',owner:'0x8da5cb5b',nextLeaf:'0x66c7cb11',frozen:'0x054f7d9c',recovery:'0xddceafa9',highestTripped:'0xf35289c9',canary:'0x789c7215'};
+async function readWallet(a){const [n,b,c]=await Promise.all([rpc(M.rpc,'eth_getTransactionCount',[a,'latest']),rpc(M.rpc,'eth_getBalance',[a,'latest']),rpc(M.rpc,'eth_getCode',[a,'latest'])]);
+ return {kind:'wallet',nonce:Number(BigInt(n)),bal:BigInt(b).toString(),deleg:c.length===48&&c.toLowerCase().startsWith('0xef0100')}}
+async function readVault(a){const [o,l,f,r,b]=await Promise.all([call(a,S.owner),call(a,S.nextLeaf),call(a,S.frozen),call(a,S.recovery),rpc(T.rpc,'eth_getBalance',[a,'latest'])]);
+ const w=i=>r.slice(2+64*i,2+64*(i+1));
+ return {kind:'vault',owner:'0x'+o.slice(26),left:1024-Number(BigInt(l)),frozen:BigInt(f)!==0n,recOwner:'0x'+w(0).slice(24),readyAt:Number(BigInt('0x'+w(2))),bal:BigInt(b).toString()}}
+async function kindOf(a){for(const f of FACTORIES){try{if(BigInt(await call(f,S.isVault+addrWord(a))))return 'vault'}catch{}}return 'wallet'}
+const FACTORIES=[T.factory,'0xB7F47F1427E8372699b094dC8FD6223F41005475','0xc29822ffC1815FD163B1D3a247e1134fC4814eB1','0x21e06Dfb70ac76B35CBd2f1358f89A09d4651480','0xed0d32bb068988b1c88cd020bd72e2d9dc944a40'];
+function alert(it,msg,level='neu'){const e={t:Date.now(),a:it?it.a:null,label:it?it.label:'Sentinel',msg,level};log.unshift(e);log=log.slice(0,200);save(LOGK,log);renderLog();
+ if('Notification' in window&&Notification.permission==='granted')try{new Notification('Tessera: '+(e.label||RH.short(e.a)),{body:msg,icon:'favicon.svg'})}catch{}}
+function diff(it,o,n){const L=[];const ZERO='0x0000000000000000000000000000000000000000';
+ if(!o)return L;
+ if(BigInt(n.bal)<BigInt(o.bal))L.push(['Balance dropped from '+RH.eth('0x'+BigInt(o.bal).toString(16))+' to '+RH.eth('0x'+BigInt(n.bal).toString(16))+' ETH','bad']);
+ if(n.kind==='wallet'){if(o.nonce===0&&n.nonce>0)L.push(['Public key is now exposed: this wallet sent its first transaction','bad']);if(!o.deleg&&n.deleg)L.push(['Wallet now has EIP-7702 delegated code','bad'])}
+ else{if(o.recOwner===ZERO&&n.recOwner!==ZERO)L.push(['Guardian recovery proposed: new owner '+RH.short(n.recOwner)+'. Cancel it from Manage if this was not you.','bad']);
+  if(!o.readyAt&&n.readyAt)L.push(['Recovery reached its approvals; it can finish after '+new Date(n.readyAt*1000).toLocaleString(),'bad']);
+  if(o.recOwner!==ZERO&&n.recOwner===ZERO&&o.owner===n.owner)L.push(['Pending recovery was cancelled','good']);
+  if(o.owner!==n.owner)L.push(['Owner changed to '+RH.short(n.owner)+' (recovery finished)','bad']);
+  if(!o.frozen&&n.frozen)L.push(['Vault is now frozen','bad']);if(o.frozen&&!n.frozen)L.push(['Vault unfrozen','good']);
+  if(o.left>=50&&n.left<50)L.push(['Only '+n.left+' one-time keys left: rotate soon','bad'])}
+ return L}
+async function check(){$('st').textContent='Checking…';
+ try{const [h,c]=await Promise.all([call(T.sentinel,S.highestTripped),call(T.sentinel,S.canary+word('0'))]);const ca='0x'+c.slice(26,66);const cb=BigInt(await rpc(T.rpc,'eth_getBalance',[ca,'latest']));const base=BigInt('0x'+c.slice(66,130));
+  const now={tripped:Number(BigInt(h)),drained:cb<base};if(sentinel&&(!sentinel.drained&&now.drained))alert(null,'Sentinel canary was drained. ECDSA may be broken: freeze vaults that follow the Sentinel.','bad');
+  if(sentinel&&!sentinel.tripped&&now.tripped)alert(null,'Sentinel tripped at level '+now.tripped,'bad');sentinel=now}catch{}
+ for(const it of items){try{const n=it.kind==='vault'?await readVault(it.a):await readWallet(it.a);for(const [m,l] of diff(it,it.last,n))alert(it,m,l);it.last=n;it.err=null}catch(e){it.err=e.message}}
+ save(KEY,items);render();$('st').textContent='Last check '+new Date().toLocaleTimeString()+' · next in 30 s'+(sentinel?' · Sentinel '+(sentinel.tripped?'TRIPPED':sentinel.drained?'canary drained':'quiet'):'')}
+function render(){if(items.length)$('cmdAddrs').textContent=items.map(i=>i.a+(i.label?':'+i.label.replace(/\s+/g,'_'):'')).join(' ');$('list').innerHTML=items.length?items.map((it,i)=>{const s=it.last;let d='reading…';
+  if(s&&s.kind==='wallet')d=`${s.nonce>0?'<span class="pill bad">key exposed</span>':'<span class="pill good">key hidden</span>'} ${RH.eth('0x'+BigInt(s.bal).toString(16))} ETH`;
+  if(s&&s.kind==='vault')d=`<span class="pill ${s.frozen?'bad':'good'}">${s.frozen?'frozen':'active'}</span> ${s.recOwner!=='0x0000000000000000000000000000000000000000'?'<span class="pill bad">recovery pending</span> ':''}${s.left} keys left · ${RH.eth('0x'+BigInt(s.bal).toString(16))} ETH`;
+  return `<div class="result" style="margin-bottom:8px"><b>${RH.esc(it.label||RH.short(it.a))}</b> <span class="tag">${it.kind}</span><br><span class="mono" style="font-size:12px">${it.a}</span><br>${it.err?'<span class="muted">'+RH.esc(it.err)+'</span>':d}<br><button class="btn ghost sm" data-rm="${i}" style="margin-top:6px">Stop watching</button>${it.kind==='vault'?` <a class="btn ghost sm" href="manage.html?v=${it.a}" style="margin-top:6px">Manage</a>`:''}</div>`}).join(''):'<p class="muted">Nothing yet. Add a wallet or a vault above.</p>';
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.rm,1);save(KEY,items);render()})}
+function renderLog(){$('alerts').innerHTML=log.length?log.map(e=>`<div style="margin-bottom:8px"><span class="pill ${e.level}">${new Date(e.t).toLocaleString()}</span> <b>${RH.esc(e.label||RH.short(e.a))}</b><br>${RH.esc(e.msg)}</div>`).join(''):'No alerts yet.'}
+$('addBtn').onclick=async()=>{const a=$('a').value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(a))return RH.toast('Enter a 0x address');if(items.some(x=>x.a.toLowerCase()===a.toLowerCase()))return RH.toast('Already watching');if(items.length>=25)return RH.toast('Up to 25 addresses');
+ $('st').textContent='Looking it up…';const kind=await kindOf(a);items.push({a,label:$('l').value.trim().slice(0,40),kind,last:null});save(KEY,items);$('a').value='';$('l').value='';render();check()};
+$('add').onsubmit=e=>{e.preventDefault();$('addBtn').click()};
+$('notif').onclick=async()=>{if(!('Notification' in window))return RH.toast('This browser has no notifications');const p=await Notification.requestPermission();RH.toast(p==='granted'?'Notifications on':'Notifications blocked');$('notif').textContent=p==='granted'?'Notifications on':'Turn on notifications'};
+if('Notification' in window&&Notification.permission==='granted')$('notif').textContent='Notifications on';
+$('now').onclick=check;$('clr').onclick=()=>{log=[];save(LOGK,log);renderLog()};
+const q=new URLSearchParams(location.search).get('a');if(q&&/^0x[0-9a-fA-F]{40}$/.test(q))$('a').value=q;
+render();renderLog();check();setInterval(check,30000);
+}
+</script></body></html>

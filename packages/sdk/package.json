@@ -1,0 +1,37 @@
+{
+  "name": "pqvault-sdk",
+  "version": "0.4.2",
+  "description": "Tessera SDK: hash-based post-quantum owner keys and vault calls on Robinhood Chain",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./hashsig": "./src/hashsig.js"
+  },
+  "files": [
+    "src"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "e2e": "node test/e2e.mjs"
+  },
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "viem": "2.31.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tesserarh-max/tessera.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://tesseravault.xyz/",
+  "keywords": [
+    "post-quantum",
+    "robinhood-chain",
+    "vault",
+    "ai-agent",
+    "mcp",
+    "hash-based-signatures"
+  ]
+}

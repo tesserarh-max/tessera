@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try it on testnet — Tessera</title>
+<meta name="claude:search" content="Try Tessera safely on Robinhood Chain testnet with free test ETH: add the network, get funds, create a vault, give an agent a lease, and try to break the rules.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Public testnet</div>
+  <h1>Try it with free test money</h1>
+  <p class="lead">Everything here runs on Robinhood Chain testnet. Test ETH has no value, so you can try every feature, and try to break it, without risking anything.</p>
+
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><span class="pill neu">Step 1</span><h3 style="margin-top:8px">Add the testnet to your wallet</h3><p class="muted" style="margin-top:6px">Chain 46630. One click adds it to MetaMask, Rabby or Coinbase Wallet.</p><div class="cta" style="margin-top:12px"><button class="btn" id="addnet">Add testnet</button></div><p class="note" id="addst" style="margin-top:8px"></p></div>
+    <div class="card"><span class="pill neu">Step 2</span><h3 style="margin-top:8px">Get free test ETH</h3><p class="muted" style="margin-top:6px">The official faucet sends a small amount to your address. 0.01 test ETH is enough for everything below.</p><div class="cta" style="margin-top:12px"><a class="btn" href="https://faucet.testnet.chain.robinhood.com/" target="_blank" rel="noopener">Open faucet</a></div></div>
+    <div class="card"><span class="pill neu">Step 3</span><h3 style="margin-top:8px">Create a vault</h3><p class="muted" style="margin-top:6px">Write down the 24 words, pick guardians and a cap, and deploy. About four wallet confirmations.</p><div class="cta" style="margin-top:12px"><a class="btn" href="vault.html">Create vault</a></div></div>
+    <div class="card"><span class="pill neu">Step 4</span><h3 style="margin-top:8px">Use it</h3><p class="muted" style="margin-top:6px">Fund it, give an agent a lease, add recipients, rotate keys, set a gas tank, make a sub-vault. Watch it on <a href="monitor.html">Monitor</a>.</p><div class="cta" style="margin-top:12px"><a class="btn ghost" href="manage.html">Manage vault</a></div></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Try to break it</h3>
+    <p class="muted" style="margin-top:6px">Each of these is refused by the Gate. Try them and see the protection work.</p>
+    <table style="margin-top:8px"><tr><th>Challenge</th><th>Expected</th><th>Done</th></tr>
+    <tr><td>As the agent, send more ETH in one day than the cap</td><td>OverCap</td><td><input type="checkbox" data-c="cap"></td></tr>
+    <tr><td>As the agent, pay an address that is not on the recipient list</td><td>RecipientNotAllowed</td><td><input type="checkbox" data-c="rcpt"></td></tr>
+    <tr><td>As the agent, move a token that has no token cap, or more than its cap</td><td>OverTokenCap</td><td><input type="checkbox" data-c="token"></td></tr>
+    <tr><td>As the agent, act after you revoked its lease</td><td>NoLease</td><td><input type="checkbox" data-c="revoke"></td></tr>
+    <tr><td>Send an owner command from a different wallet</td><td>NotOwner</td><td><input type="checkbox" data-c="owner"></td></tr>
+    <tr><td>Send an owner command with the wrong 24 words</td><td>BadPQSignature</td><td><input type="checkbox" data-c="pq"></td></tr>
+    <tr><td>As a guardian, finish a recovery before the waiting period</td><td>NotReady</td><td><input type="checkbox" data-c="early"></td></tr>
+    <tr><td>Freeze someone else's vault while the Sentinel is quiet</td><td>SentinelQuiet</td><td><input type="checkbox" data-c="freeze"></td></tr></table>
+    <p class="note" style="margin-top:10px" id="prog"></p>
+    <div class="cta" style="margin-top:12px"><a class="btn" href="https://github.com/tesserarh-max/tessera/security/advisories/new" target="_blank" rel="noopener">Something got through: report privately</a><a class="btn ghost" href="https://github.com/tesserarh-max/tessera/issues/new" target="_blank" rel="noopener">Confusing or broken: open an issue</a></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Go further</h3>
+    <ul style="margin-top:8px"><li>Everything here runs on testnet with free test ETH. Mainnet follows the external audit.</li>
+    <li>See what it protects and how: <a href="docs.html#security-model">Security model</a> · <a href="docs.html#limits">Good to know</a> · <a href="report.html">Test report</a> · <a href="proof.html">Every transaction so far</a>.</li>
+    <li>The code is open: <a href="https://github.com/tesserarh-max/tessera" target="_blank" rel="noopener">GitHub</a> · review package: <a href="https://github.com/tesserarh-max/tessera/blob/main/AUDIT.md" target="_blank" rel="noopener">AUDIT.md</a>.</li></ul>
+  </div>
+</div></main>
+<script src="site.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),K='tessera-try';
+$('addnet').onclick=async()=>{try{const a=await RH.connect(RH.testnet);if(a){$('addst').textContent='Connected to testnet as '+RH.short(a)+'. Next: get test ETH.'}}catch(e){$('addst').textContent=e.message}};
+let done={};try{done=JSON.parse(localStorage.getItem(K))||{}}catch{}
+const boxes=[...document.querySelectorAll('[data-c]')];
+const prog=()=>{const n=boxes.filter(b=>b.checked).length;$('prog').textContent=n?`${n} of ${boxes.length} challenges tried.`+(n===boxes.length?' Thank you for testing.':''):'Tick each one you have tried. Saved in this browser only.'};
+boxes.forEach(b=>{b.checked=!!done[b.dataset.c];b.onchange=()=>{done[b.dataset.c]=b.checked;try{localStorage.setItem(K,JSON.stringify(done))}catch{};prog()}});prog();
+}
+</script></body></html>

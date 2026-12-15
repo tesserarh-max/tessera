@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test report — Tessera</title>
+<meta name="claude:search" content="Public test report for Tessera: contract tests, gas per operation, SDK and MCP server tests, and live testnet checks.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Test report</div>
+  <h1>What we tested, and how it went</h1>
+  <p class="lead">Run on 14 December 2026 against commit <span class="mono">main</span>. Every number here can be reproduced with the commands at the bottom.</p>
+
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><span class="pill good">27 / 27 pass</span><h3 style="margin-top:8px">Contracts (Foundry)</h3><p class="muted" style="margin-top:6px">Post-quantum signatures, leaf reuse, wrong arguments, wrong sender, agent caps and lists, ERC-20 recipient checks, per-token daily caps (blocked by default, approvals counted, per agent), lease expiry, cap reset, Sentinel freeze, guardian recovery (threshold, delay, cancel, replace both keys), key rotation, gas tank limits, sub-vault isolation and freeze, identity registry, token supply.</p></div>
+    <div class="card"><span class="pill good">4 / 4 + 10 / 10 pass</span><h3 style="margin-top:8px">SDK</h3><p class="muted" style="margin-top:6px">HashSig sign/verify unit tests, then an end-to-end run on a local node: deploy, owner command, agent within cap, over cap refused, unlisted refused, status, recovery proposed, early execute refused, owner cancel, exposure check.</p></div>
+    <div class="card"><span class="pill good">7 / 7 pass</span><h3 style="margin-top:8px">MCP server</h3><p class="muted" style="margin-top:6px">Refuses to start with an owner key, lists its tools, reads status, sends within cap, refuses over cap, refuses an unlisted recipient.</p></div>
+    <div class="card"><span class="pill good">4 / 4 pass</span><h3 style="margin-top:8px">Watcher (pqvault-watch)</h3><p class="muted" style="margin-top:6px">Detects exposed keys, recoveries, owner changes, freezes, low keys and balance drops; delivers to Telegram, ntfy and webhooks; reports failed deliveries. Checked live against testnet with a real alert to a webhook.</p></div>
+    <div class="card"><span class="pill good">13 / 13 proven</span><h3 style="margin-top:8px">Formal rules (Halmos)</h3><p class="muted" style="margin-top:6px">Agent limits, freezes, owner-only commands and recovery rules, proved for every input. <a href="#formal">See the rules.</a></p></div>
+    <div class="card"><span class="pill good">no high findings</span><h3 style="margin-top:8px">Static analysis (Slither)</h3><p class="muted" style="margin-top:6px">102 detectors, 32 results, each reviewed in <a href="https://github.com/tesserarh-max/tessera/blob/main/AUDIT.md">AUDIT.md</a>.</p></div>
+    <div class="card"><span class="pill good">all accepted</span><h3 style="margin-top:8px">Live testnet</h3><p class="muted" style="margin-top:6px">Wizard deploy in a browser, every Manage command (lease, lists, follow, unfreeze, guardians, cancel, rotate, gas tank, sub-vaults), identity register and verify, MCP agent spending exactly up to its cap with two concurrent calls. <a href="proof.html">See the transactions.</a></p></div>
+  </div>
+
+  <div class="card" id="formal" style="margin-top:20px"><h3>Formal rules</h3><p class="muted" style="margin-top:6px">Tests check examples. These rules are <b>proved for every possible input</b> with the Halmos symbolic checker, and rerun on every change. To show the rules really bite, we removed the cap, the freeze check, the recipient list and the token cap on approvals one at a time: each removal broke its rule at once.</p>
+  <table style="margin-top:10px"><tr><th>#</th><th>Rule</th><th>What is proved</th><th></th></tr><tr><td>1</td><td><b>No lease, no action</b></td><td>An address without a lease can never act through the Gate</td><td><span class="pill good">proven</span></td></tr><tr><td>2</td><td><b>Expired means refused</b></td><td>After a lease expires, every agent call is refused</td><td><span class="pill good">proven</span></td></tr><tr><td>3</td><td><b>Frozen means refused</b></td><td>While the vault is frozen, every agent call is refused</td><td><span class="pill good">proven</span></td></tr><tr><td>4</td><td><b>ETH only to listed recipients</b></td><td>Plain ETH can only go to an address on the recipient list</td><td><span class="pill good">proven</span></td></tr><tr><td>5</td><td><b>Calls only to listed contracts</b></td><td>A contract call reaches only a target on the list</td><td><span class="pill good">proven</span></td></tr><tr><td>6</td><td><b>ETH cap holds</b></td><td>After any accepted call, today's ETH spending is within the cap</td><td><span class="pill good">proven</span></td></tr><tr><td>7</td><td><b>Tokens only to listed recipients</b></td><td>An ERC-20 transfer goes only to a listed recipient</td><td><span class="pill good">proven</span></td></tr><tr><td>8</td><td><b>Token cap holds</b></td><td>Transfers, approvals and allowance increases never pass the token's daily cap</td><td><span class="pill good">proven</span></td></tr><tr><td>9</td><td><b>Tokens blocked by default</b></td><td>With no cap set, an agent can never move that token</td><td><span class="pill good">proven</span></td></tr><tr><td>10</td><td><b>Only the owner commands</b></td><td>No other address can send an owner command, whatever signature it brings</td><td><span class="pill good">proven</span></td></tr><tr><td>11</td><td><b>No recovery without a proposal</b></td><td>Ownership can't change through recovery unless one was proposed</td><td><span class="pill good">proven</span></td></tr><tr><td>12</td><td><b>Only guardians propose</b></td><td>A recovery can only be proposed by a guardian</td><td><span class="pill good">proven</span></td></tr><tr><td>13</td><td><b>No freeze while quiet</b></td><td>Nobody can freeze a vault while its Sentinel is quiet</td><td><span class="pill good">proven</span></td></tr></table>
+  <p class="note" style="margin-top:8px">Source: <a href="https://github.com/tesserarh-max/tessera/blob/main/contracts/test/formal/GateRules.t.sol">contracts/test/formal/GateRules.t.sol</a> · run <span class="mono">halmos --match-contract "GateRules|VaultRules"</span></p></div>
+
+  <div class="card" style="margin-top:20px"><h3>Gas per operation</h3><p class="muted" style="margin-top:6px">From <span class="mono">forge test --gas-report</span>. An owner command costs more than a normal transaction because it verifies a hash-based signature (67 Winternitz chains plus a Merkle path) on chain.</p>
+  <table style="margin-top:8px"><tr><th>Operation</th><th>Median gas</th><th>Max</th></tr>
+  <tr><td>Create vault (factory)</td><td>2,306,264</td><td>2,306,264</td></tr>
+  <tr><td>Owner command (post-quantum signed)</td><td>364,839</td><td>1,155,724</td></tr>
+  <tr><td>Agent call through the Gate</td><td>31,987</td><td>89,225</td></tr>
+  <tr><td>Propose recovery</td><td>123,305</td><td>123,305</td></tr>
+  <tr><td>Approve recovery</td><td>60,234</td><td>60,234</td></tr>
+  <tr><td>Execute recovery</td><td>27,898</td><td>42,964</td></tr>
+  <tr><td>Freeze (Sentinel tripped)</td><td>33,452</td><td>33,452</td></tr>
+  <tr><td>Register identity</td><td>54,010</td><td>85,841</td></tr>
+  <tr><td>QuantumCheck status</td><td>29,567</td><td>29,567</td></tr></table>
+  <p class="note" style="margin-top:10px">Owner commands are the expensive part; turn on the <a href="docs.html#vault">gas tank</a> to let the vault refund them. Agent calls, the everyday path, cost about as much as a token transfer.</p></div>
+
+  <div class="card" style="margin-top:20px"><h3>Known issues</h3><ul style="margin-top:8px">
+  <li>Runs on testnet; the external audit comes before mainnet.</li>
+  <li>Under <span class="mono">--gas-report</span>, Foundry runs each call as its own transaction and drops the test's gas price, so <span class="mono" style="word-break:break-all">test_GasTankRefundsOwnerWithinLimits</span> sees a refund of 0 and fails in that mode only. It passes in a normal run.</li>
+  <li>Building the 1,024-key tree takes about 9 seconds in Node and longer on phones. The wizard tells you it is working while it runs.</li>
+  <li>Post-quantum identities (ML-DSA-44) are verified off chain; the vault itself uses HashSig. See the <a href="docs.html#pq-lock">post-quantum lock</a> for why.</li></ul></div>
+
+  <div class="card" style="margin-top:20px"><h3>Reproduce</h3><pre class="hex" style="margin-top:8px">cd contracts && forge test --gas-report
+cd packages/sdk && npm test && node test/e2e.mjs
+cd packages/mcp && node test/smoke.mjs
+cd packages/watch && npm test
+cd contracts && halmos --match-contract "GateRules|VaultRules"
+python3 scripts/collect-proof.py</pre></div>
+</div></main>
+<script src="site.js"></script></body></html>

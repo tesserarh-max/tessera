@@ -1,0 +1,25 @@
+name: Formal rules (Halmos)
+
+# Proves the Gate and vault rules in contracts/test/formal for all inputs, on every change.
+on:
+  push:
+    paths: ['contracts/**']
+  pull_request:
+    paths: ['contracts/**']
+  workflow_dispatch:
+
+jobs:
+  halmos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install halmos==0.3.3
+      - name: Prove rules
+        working-directory: contracts
+        run: halmos --match-contract "GateRules|VaultRules"

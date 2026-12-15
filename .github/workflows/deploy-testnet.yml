@@ -1,0 +1,40 @@
+name: Deploy contracts (testnet)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      RPC: https://rpc.testnet.chain.robinhood.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Contract tests
+        working-directory: contracts
+        run: forge test
+
+      - name: Check deployer and chain
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOY_PRIVATE_KEY }}
+        run: |
+          test -n "$PRIVATE_KEY" || { echo "Secret DEPLOY_PRIVATE_KEY is missing"; exit 1; }
+          ADDR=$(cast wallet address --private-key "$PRIVATE_KEY")
+          CHAIN=$(cast chain-id --rpc-url "$RPC")
+          BAL=$(cast balance "$ADDR" --ether --rpc-url "$RPC")
+          echo "Deployer: $ADDR  chain: $CHAIN  balance: $BAL ETH"
+          test "$CHAIN" = "46630" || { echo "Not Robinhood testnet"; exit 1; }
+          test "$(cast balance "$ADDR" --rpc-url "$RPC")" != "0" || { echo "Deployer has no testnet ETH"; exit 1; }
+
+      - name: Deploy
+        working-directory: contracts
+        env:
+          PRIVATE_KEY: ${{ secrets.DEPLOY_PRIVATE_KEY }}
+        run: |
+          forge script script/Deploy.s.sol --rpc-url "$RPC" --broadcast --slow 2>&1 | tee deploy.log
+          grep -E "Sentinel|TesseraFactory|IdentityRegistry|TSRA " deploy.log | sed 's/^ *//' >> "$GITHUB_STEP_SUMMARY"

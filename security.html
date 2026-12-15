@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security — Tessera</title>
+<meta name="claude:search" content="How to report a security problem in Tessera, what is in scope and the most wanted findings.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Security</div>
+  <h1>Security</h1>
+  <p class="lead">Tessera is open for review. If you find a way around a rule, we want to hear it first.</p>
+  <div class="grid g2" style="margin-top:28px">
+    <div class="card"><h3>Report privately</h3><p class="muted" style="margin-top:6px">Use GitHub's private vulnerability reporting. Please don't open a public issue.</p><div class="cta" style="margin-top:12px"><a class="btn" href="https://github.com/tesserarh-max/tessera/security/advisories/new" target="_blank" rel="noopener">Report a vulnerability</a></div><p class="note" style="margin-top:10px">Reply within 3 days. Fix and public advisory within 30 days, with credit to you.</p></div>
+    <div class="card"><h3>Credit</h3><p class="muted" style="margin-top:6px">Valid reports are credited by name in the public advisory and the README, unless you prefer to stay anonymous.</p></div>
+  </div>
+  <div class="card" style="margin-top:20px"><h3>Most wanted</h3><table style="margin-top:8px"><tr><th>Finding</th><th>Why it matters</th></tr>
+  <tr><td>An owner command accepted without a valid post-quantum signature</td><td>Breaks the post-quantum lock</td></tr>
+  <tr><td>A one-time key accepted twice</td><td>Hash-based keys leak with reuse</td></tr>
+  <tr><td>An agent spending past its cap, to an unlisted address, after expiry or while frozen</td><td>Breaks the Gate</td></tr>
+  <tr><td>A recovery finishing early, without the threshold, or after a cancel</td><td>Breaks guardian recovery</td></tr>
+  <tr><td>A sub-vault reaching its parent's or a sibling's funds</td><td>Breaks isolation</td></tr>
+  <tr><td>A seed or identity key leaving the browser</td><td>Breaks key custody</td></tr></table></div>
+  <div class="card" style="margin-top:20px"><h3>Scope</h3><p class="muted" style="margin-top:6px">Contracts, the HashSig signer and verifier, the SDK, the MCP server and browser key handling. Out of scope: RPC or explorer outages, missing headers, social engineering, compromised devices. Test on testnet against your own vaults. Full policy: <a href="https://github.com/tesserarh-max/tessera/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a> · how it's meant to work: <a href="docs.html#security-model">Security model</a>.</p></div>
+</div></main>
+<script src="site.js"></script></body></html>

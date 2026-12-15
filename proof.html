@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify it yourself — Tessera</title>
+<meta name="claude:search" content="Real Robinhood Chain testnet transactions behind every Tessera feature: vault creation, post-quantum owner commands, agent leases and caps, guardian recovery, key rotation, gas tank, sub-vaults and on-chain identity, each linked to the block explorer.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Verify it yourself</div>
+  <h1>Don't trust the page. Read the chain.</h1>
+  <p class="lead">Every feature on this site has run on Robinhood Chain testnet. Below is the latest real transaction for each one, linked to the block explorer, so you can check what it did.</p>
+  <p class="note" style="margin-top:14px" id="meta">Loading…</p>
+
+  <div id="feat" class="grid g2" style="margin-top:24px"></div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>Things that were refused, on purpose</h3>
+    <p class="muted" style="margin-top:6px">A refused transaction never reaches a block, so it cannot be linked. These were checked against the live testnet and are repeated by the test suite on every change. See the <a href="report.html">test report</a>.</p>
+    <table style="margin-top:10px"><tr><th>Attempt</th><th>Result</th></tr>
+    <tr><td>Agent spends past its daily cap</td><td><span class="pill bad">refused</span> OverCap</td></tr>
+    <tr><td>Agent moves a token with no cap, or past its cap</td><td><span class="pill bad">refused</span> OverTokenCap</td></tr>
+    <tr><td>Agent pays an address that is not on the list</td><td><span class="pill bad">refused</span> RecipientNotAllowed</td></tr>
+    <tr><td>Owner command with the right wallet but no post-quantum signature</td><td><span class="pill bad">refused</span> BadPQSignature</td></tr>
+    <tr><td>Re-using a one-time key</td><td><span class="pill bad">refused</span> LeafUsed</td></tr>
+    <tr><td>Guardians finishing a recovery before the waiting period</td><td><span class="pill bad">refused</span> NotReady</td></tr>
+    <tr><td>Agent acting while the vault is frozen</td><td><span class="pill bad">refused</span> IsFrozen</td></tr></table>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Do it again from scratch</h3>
+    <p class="muted" style="margin-top:6px">The list is rebuilt from the public RPC with one script, no explorer and no API key:</p>
+    <pre class="hex" style="margin-top:8px">git clone https://github.com/tesserarh-max/tessera
+cd tessera && python3 scripts/collect-proof.py</pre>
+    <p class="muted" style="margin-top:8px">Or make your own vault on testnet in a few minutes: <a href="vault.html">create a vault</a>.</p>
+  </div>
+
+  <div class="card" style="margin-top:20px"><h3>Every event</h3><div id="all" class="hex" style="margin-top:10px;max-height:420px"></div></div>
+</div></main>
+<script src="site.js"></script>
+<script>
+{
+const T=RH.testnet,$=id=>document.getElementById(id);
+const F=[
+ ['VaultCreated','Vault created','A vault is deployed with a post-quantum root key. From here every owner command needs a hash-based signature.'],
+ ['OwnerCommand:SetLease','Agent lease granted','The owner gives an agent a spending cap and an expiry, signed with a one-time post-quantum key.'],
+ ['AgentCall','Agent spent within its limits','The agent pays an allowed recipient. The vault checks lease, cap, list and freeze state first.'],
+ ['OwnerCommand:SetRecipient','Recipient list changed','Only addresses on the list can receive money from the agent.'],
+ ['OwnerCommand:SetTarget','Contract list changed','Only listed contracts can be called by the agent.'],
+ ['OwnerCommand:RevokeLease','Agent lease revoked','The owner cuts off an agent immediately.'],
+ ['OwnerCommand:SetFollowLevel','Sentinel follow set','The vault freezes itself if the Sentinel canary trips at this level.'],
+ ['Unfrozen','Vault unfrozen','Unfreezing needs the post-quantum signature, not just the wallet.'],
+ ['Frozen','Vault frozen','Anyone can freeze a vault once the Sentinel level it follows has tripped. The canary is quiet, so this has not happened.'],
+ ['OwnerCommand:RotateRoot','Keys rotated','The owner moves to a fresh set of 1024 one-time keys before running out.'],
+ ['GuardiansSet','Guardians set','Guardians, a threshold and a waiting period are written on chain.'],
+ ['RecoveryProposed','Recovery proposed','A guardian proposes a new owner and new post-quantum root.'],
+ ['RecoveryReady','Recovery reached threshold','Enough guardians approved; the waiting period starts.'],
+ ['RecoveryCancelled','Recovery cancelled','The real owner stops a recovery during the waiting period.'],
+ ['RecoveryExecuted','Recovery finished','After the waiting period the new owner and keys take over.'],
+ ['OwnerCommand:SetTokenCap','Token cap set','The owner allows an agent to move up to a daily amount of one token. Without it, the token cannot move.'],
+ ['GasRefunded','Gas tank refund','The vault pays back the owner\'s gas for a command, within per-command and daily limits.'],
+ ['SubVaultCreated','Sub-vault created','A separate pot for one agent, so a mistake there cannot touch the main vault.'],
+ ['OwnerCommand:Execute','Vault executed a call','A raw call from the vault, for example funding a sub-vault.'],
+ ['IdentityRegistered','Post-quantum identity','A wallet publishes its ML-DSA-44 public key in the registry.']];
+const tx=h=>T.explorer+'/tx/'+h,ad=a=>T.explorer+'/address/'+a;
+fetch('proof.json',{cache:'no-cache'}).then(r=>r.json()).then(ev=>{
+ const last={},count={};for(const e of ev){last[e.name]=e;count[e.name]=(count[e.name]||0)+1}
+ const vaults=new Set(ev.filter(e=>e.name==='VaultCreated').map(e=>e.addr));
+ $('meta').textContent=`${ev.length} events from Robinhood Chain testnet (chain ${T.chainId}), blocks ${ev[0].block.toLocaleString('en')} to ${ev[ev.length-1].block.toLocaleString('en')}.`;
+ $('feat').innerHTML=F.map(([k,t,d])=>{const e=last[k];return `<div class="card"><span class="pill ${e?'good':'neu'}">${e?'on chain · '+count[k]+'×':'not run yet'}</span><h3 style="margin-top:8px">${t}</h3><p class="muted" style="margin-top:4px">${d}</p>${e?`<p style="margin-top:8px"><a href="${tx(e.tx)}" target="_blank" rel="noopener" class="mono">${e.tx.slice(0,18)}…</a> · block ${e.block.toLocaleString('en')}</p>`:''}</div>`}).join('');
+ $('all').innerHTML=ev.slice().reverse().map(e=>`<div>${e.block} · <b>${RH.esc(e.name)}</b> · <a href="${ad(e.addr)}" target="_blank" rel="noopener">${RH.short(e.addr)}</a> · <a href="${tx(e.tx)}" target="_blank" rel="noopener">${e.tx.slice(0,14)}…</a></div>`).join('');
+}).catch(e=>{$('meta').textContent='Could not load proof.json: '+e.message});
+}
+</script></body></html>
