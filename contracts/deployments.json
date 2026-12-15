@@ -1,4 +1,16 @@
 {
+  "robinhood-mainnet": {
+    "chainId": 4663,
+    "rpc": "https://rpc.mainnet.chain.robinhood.com",
+    "Sentinel": "0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40",
+    "TesseraFactory": "0x3d0d66F7261263f3F1679DdfFba0C0383958CA54",
+    "IdentityRegistry": "0x89425Ac38383D18d6E64CcB98877C835DBaFFD93",
+    "SubVaultFactory": "0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF",
+    "QuantumCheck": "0xcC63f9732755e88659184BDb0C7c80924535BA87",
+    "copperCanary": "0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8",
+    "explorer": "https://robinhoodchain.blockscout.com",
+    "deployBlockNote": "deployed 2026-12-15"
+  },
   "robinhood-testnet": {
     "chainId": 46630,
     "rpc": "https://rpc.testnet.chain.robinhood.com",

@@ -1,0 +1,28 @@
+name: Verify contracts (mainnet explorer)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      URL: https://robinhoodchain.blockscout.com/api/
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge build
+      - name: Verify
+        run: |
+          v(){ forge verify-contract --chain 4663 --verifier blockscout --verifier-url "$URL" --watch "$@" || echo "FAILED: $1"; }
+          v 0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40 src/Sentinel.sol:Sentinel --constructor-args 0x000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000d5987fdbe0b139eaaf4728a1a788a45eacda8ac8000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000011076f19ff50000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001
+          v 0x3d0d66F7261263f3F1679DdfFba0C0383958CA54 src/TesseraFactory.sol:TesseraFactory --constructor-args 0x000000000000000000000000ed0d32bb068988b1c88cd020bd72e2d9dc944a40
+          v 0x89425Ac38383D18d6E64CcB98877C835DBaFFD93 src/IdentityRegistry.sol:IdentityRegistry
+          v 0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF src/SubVault.sol:SubVaultFactory
+          v 0xcC63f9732755e88659184BDb0C7c80924535BA87 src/QuantumCheck.sol:QuantumCheck --constructor-args 0x0000000000000000000000003d0d66f7261263f3f1679ddffba0c0383958ca540000000000000000000000005a16f2698fd8c9690aff0b9b1eb19a89a7410baf
