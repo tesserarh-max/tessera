@@ -1,6 +1,6 @@
 {
   "name": "pqvault-watch",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Watch Robinhood Chain wallets and Tessera vaults; alert to Telegram, Discord, Slack, ntfy or any webhook",
   "type": "module",
   "bin": {

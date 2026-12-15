@@ -13,7 +13,7 @@
   <div class="eyebrow">Monitor</div>
   <h1>Watch wallets and vaults</h1>
   <p class="lead">Add addresses and keep this tab open. Every 30 seconds Tessera reads the chain and tells you when something that matters changes.</p>
-  <p class="warn" style="margin-top:18px">Runs in your browser only: no account, no server, nothing sent anywhere. Alerts stop when the tab closes. Wallets are read on mainnet (4663); Tessera vaults on testnet (46630).</p>
+  <p class="warn" style="margin-top:18px">Runs in your browser only: no account, no server, nothing sent anywhere. Alerts stop when the tab closes. Wallets are read on Robinhood Chain mainnet; Tessera vaults on the network chosen in the menu.</p>
 
   <div class="card" style="margin-top:24px">
     <form id="add" class="grid g2" style="align-items:end">
@@ -49,7 +49,7 @@ npx pqvault-watch <span id="cmdAddrs">0xYourWallet 0xYourVault</span></pre>
 <script src="site.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id),M=RH.mainnet,T=RH.testnet,KEY='tessera-monitor',LOGK='tessera-monitor-log';
+const $=id=>document.getElementById(id),M=RH.mainnet,T=RH.app,KEY='tessera-monitor',LOGK='tessera-monitor-log';
 const rpc=async(url,method,params)=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result};
 const call=(to,data)=>rpc(T.rpc,'eth_call',[{to,data},'latest']);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -63,7 +63,7 @@ async function readVault(a){const [o,l,f,r,b]=await Promise.all([call(a,S.owner)
  const w=i=>r.slice(2+64*i,2+64*(i+1));
  return {kind:'vault',owner:'0x'+o.slice(26),left:1024-Number(BigInt(l)),frozen:BigInt(f)!==0n,recOwner:'0x'+w(0).slice(24),readyAt:Number(BigInt('0x'+w(2))),bal:BigInt(b).toString()}}
 async function kindOf(a){for(const f of FACTORIES){try{if(BigInt(await call(f,S.isVault+addrWord(a))))return 'vault'}catch{}}return 'wallet'}
-const FACTORIES=[T.factory,'0xB7F47F1427E8372699b094dC8FD6223F41005475','0xc29822ffC1815FD163B1D3a247e1134fC4814eB1','0x21e06Dfb70ac76B35CBd2f1358f89A09d4651480','0xed0d32bb068988b1c88cd020bd72e2d9dc944a40'];
+const FACTORIES=[T.factory,...T.oldFactories];
 function alert(it,msg,level='neu'){const e={t:Date.now(),a:it?it.a:null,label:it?it.label:'Sentinel',msg,level};log.unshift(e);log=log.slice(0,200);save(LOGK,log);renderLog();
  if('Notification' in window&&Notification.permission==='granted')try{new Notification('Tessera: '+(e.label||RH.short(e.a)),{body:msg,icon:'favicon.svg'})}catch{}}
 function diff(it,o,n){const L=[];const ZERO='0x0000000000000000000000000000000000000000';

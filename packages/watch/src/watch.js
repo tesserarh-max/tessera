@@ -12,7 +12,7 @@ const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] :
 if (flag('-h') || flag('--help')) {
   console.log(`pqvault-watch 0xAddress[:label] ... [--every 60] [--once] [--test] [--state file]
 
-Wallets are read on Robinhood Chain mainnet, Tessera vaults on testnet. The Sentinel canary is always watched.
+Wallets and Tessera vaults are read on Robinhood Chain mainnet (set TESSERA_NET=testnet for testnet vaults). The Sentinel canary is always watched.
 Alerts go to every channel you configure with environment variables:
   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID   Telegram bot
   DISCORD_WEBHOOK_URL                     Discord channel webhook

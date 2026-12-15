@@ -69,7 +69,7 @@
     <div class="muted">Free, no wallet connection. Reads Robinhood Chain directly. <a href="scanner.html">Batch scan</a></div>
     <div id="scanOut"></div>
     <div class="legend"><span style="--c:#2fae86">Key hidden</span><span style="--c:#d9774b">Key exposed</span><span style="--c:#e2b25a">Post-quantum protected</span></div>
-    <p class="note" style="margin-top:18px">Live on Robinhood Chain testnet since December 14, 2026. Every contract verified on the explorer, <a href="report.html#formal">13 rules formally proven</a> for every possible input, every feature <a href="proof.html">proven on chain</a>.</p>
+    <p class="note" style="margin-top:18px">Live on Robinhood Chain mainnet since December 15, 2026, after every feature passed on testnet. Every contract verified on the explorer, <a href="report.html#formal">13 rules formally proven</a> for every possible input, every feature <a href="proof.html">proven on chain</a>.</p>
   </div>
 </header>
 
@@ -81,14 +81,14 @@
 
 <section id="live"><div class="wrap">
   <div class="eyebrow">On chain, right now</div>
-  <h2>Read live from Robinhood Chain Testnet.</h2>
+  <h2>Read live from <span class="netlabel">Robinhood Chain</span>.</h2>
   <p class="lead">Every number below comes straight from the contracts, in your browser. Nothing is cached or typed in by hand. <a href="proof.html">See the transactions behind each feature</a>.</p>
   <div class="card" style="margin-top:18px"><div class="grid g4">
     <div class="stat"><b id="s1">—</b><span>vaults created</span></div>
     <div class="stat"><b id="s2">—</b><span>post-quantum locked (QuantumCheck)</span></div>
     <div class="stat"><b id="s3">—</b><span>identities registered</span></div>
     <div class="stat"><b id="s4">—</b><span>Sentinel canary</span></div>
-  </div><p class="note" id="s5">Reading rpc.testnet.chain.robinhood.com…</p></div>
+  </div><p class="note" id="s5">Reading the chain…</p></div>
   <div class="grid g4" style="margin-top:18px">
     <a class="card" href="try.html"><b>Try it free</b><p class="muted">Test ETH, real contracts, no risk</p></a>
     <a class="card" href="proof.html"><b>Verify it yourself</b><p class="muted">Every feature, a real transaction</p></a>
@@ -157,7 +157,7 @@
     <h3>Canaries</h3>
     <div class="meter"><div id="m1"></div><div id="m2"></div><div id="m3"></div></div>
     <div class="levels"><div><b>Copper</b>small bounty, trips first</div><div><b>Silver</b>medium bounty</div><div><b>Gold</b>large bounty, last resort</div></div>
-    <p class="note">All canaries untouched (demo). Live on testnet.</p>
+    <p class="note">All canaries untouched (demo). Live on mainnet.</p>
   </div>
 </div></section>
 
@@ -208,7 +208,7 @@
     <details><summary>Can a quantum computer take my coins today?</summary><p>No known machine can. The risk is that keys made public now stay public until one can.</p></details>
     <details><summary>How does the scanner know my key is public?</summary><p>An address that has sent a transaction, or set an EIP-7702 delegation, has published its key. The scanner reads the nonce and code over RPC.</p></details>
     <details><summary>Who holds my keys?</summary><p>You do. Post-quantum keys are made in your browser and never leave it.</p></details>
-    <details><summary>Is it audited?</summary><p>An external audit is the next milestone, before mainnet. Until then every feature runs on testnet, with every test and transaction public on the <a href="report.html">test report</a> and <a href="proof.html">proof</a> pages.</p></details>
+    <details><summary>How is it checked?</summary><p>Every feature ran live on testnet first, 13 rules are formally proven, and every test and transaction is public on the <a href="report.html">test report</a> and <a href="proof.html">proof</a> pages. An external audit is the next milestone. Want to practise first? <a href="try.html">Try it free on testnet</a>.</p></details>
   </div>
 </div></section>
 
@@ -254,7 +254,7 @@ $('#cpMcp').onclick=()=>navigator.clipboard.writeText($('#mcp').textContent).the
 </script>
 <script>
 {
-const T=RH.testnet,FACTORIES=['0xed0d32bb068988b1c88cd020bd72e2d9dc944a40','0x21e06Dfb70ac76B35CBd2f1358f89A09d4651480','0xc29822ffC1815FD163B1D3a247e1134fC4814eB1','0xB7F47F1427E8372699b094dC8FD6223F41005475',T.factory];
+const T=RH.app,FACTORIES=[...T.oldFactories,T.factory];
 const call=async(method,params)=>{const r=await fetch(T.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result};
 const ethCall=(to,data)=>call('eth_call',[{to,data},'latest']);
 const $=id=>document.getElementById(id);
@@ -272,7 +272,7 @@ async function live(){try{
  const canAddr='0x'+can.slice(26,66);const bal=await call('eth_getBalance',[canAddr,'latest']);
  $('s4').innerHTML=Number(BigInt(trip))?'<span style="color:#d9774b">tripped</span>':'quiet · '+RH.eth(bal)+' ETH';
  $('s5').textContent='Block '+latest.toLocaleString('en')+' · updated '+new Date().toLocaleTimeString()+' · every vault is post-quantum locked by design';
-}catch(e){$('s5').textContent='Could not reach the testnet RPC: '+e.message}}
+}catch(e){$('s5').textContent='Could not reach the RPC: '+e.message}}
 live();setInterval(live,30000);
 }
 </script>

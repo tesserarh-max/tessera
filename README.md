@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://tesseravault.xyz"><img src="https://img.shields.io/badge/website-tesseravault.xyz-e2b25a?style=for-the-badge" alt="Website"></a>
-  <a href="https://tesseravault.xyz/try.html"><img src="https://img.shields.io/badge/try_it-free_on_testnet-2fae86?style=for-the-badge" alt="Try it"></a>
+  <a href="https://tesseravault.xyz/try.html"><img src="https://img.shields.io/badge/live_on-Robinhood_Chain_mainnet-2fae86?style=for-the-badge" alt="Live on mainnet"></a>
   <a href="https://x.com/tesseravault"><img src="https://img.shields.io/badge/follow-@tesseravault-121110?style=for-the-badge&logo=x" alt="X"></a>
 </p>
 <p align="center">
@@ -67,7 +67,7 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 | Folder | What it is | Status |
 |---|---|---|
 | `/` (HTML) | Website: scanner, identity, vault app, explorer, monitor, docs | Live at tesseravault.xyz |
-| `contracts/` | Vault with agent Gate, hash-based owner signatures, guardian recovery, factory, sub-vaults, Sentinel, identity registry, $TSRA | 27 Foundry tests, 13 Halmos rules. Deployed and verified on testnet |
+| `contracts/` | Vault with agent Gate, hash-based owner signatures, guardian recovery, factory, sub-vaults, Sentinel, identity registry, $TSRA | 27 Foundry tests, 13 Halmos rules. Live on mainnet and testnet |
 | `packages/sdk` | [`pqvault-sdk`](https://www.npmjs.com/package/pqvault-sdk): signer, owner / agent / guardian clients, exposure check | On npm |
 | `packages/mcp` | [`pqvault-mcp`](https://www.npmjs.com/package/pqvault-mcp): MCP server so an AI agent acts through a vault | On npm |
 | `packages/watch` | [`pqvault-watch`](https://www.npmjs.com/package/pqvault-watch): 24/7 alerts to Telegram, Discord, Slack, ntfy, webhooks | On npm |
@@ -77,7 +77,7 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 - **Owner:** an ECDSA wallet *and* a hash-based post-quantum signature from 24 words, on every owner command. One phrase signs 1,024 commands; rotate to new words from the Manage page.
 - **Agents:** a leased key with an end date and a daily ETH cap. ETH and ERC-20 transfers go only to listed recipients, contract calls only to listed targets. Agents cannot change any rule.
 - **Guardians (optional):** up to 10. If the owner loses the wallet or the words, guardians propose new owner keys; after the threshold and a waiting period anyone can finish it. The owner can cancel during the wait. Guardians cannot move funds.
-- **Sentinel:** a copper canary holds testnet ETH behind a published key whose private key was destroyed. If it is ever drained, anyone can freeze vaults that follow it.
+- **Sentinel:** a copper canary holds ETH behind a published key whose private key was destroyed. If it is ever drained, anyone can freeze vaults that follow it.
 
 ## Check it yourself
 
@@ -89,7 +89,20 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 - [AUDIT.md](AUDIT.md): scope, invariants, design assumptions and static analysis for reviewers
 - [Security](https://tesseravault.xyz/security.html) and [SECURITY.md](SECURITY.md): how to report privately
 
-## Robinhood Chain testnet (live)
+## Robinhood Chain mainnet (live)
+
+Chain 4663, RPC `https://rpc.mainnet.chain.robinhood.com`, explorer https://robinhoodchain.blockscout.com. Deployed December 15, 2026, after every feature passed on testnet.
+
+| Contract | Address |
+|---|---|
+| TesseraFactory | [`0x3d0d66F7261263f3F1679DdfFba0C0383958CA54`](https://robinhoodchain.blockscout.com/address/0x3d0d66F7261263f3F1679DdfFba0C0383958CA54) |
+| Sentinel | [`0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40`](https://robinhoodchain.blockscout.com/address/0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40) |
+| IdentityRegistry | [`0x89425Ac38383D18d6E64CcB98877C835DBaFFD93`](https://robinhoodchain.blockscout.com/address/0x89425Ac38383D18d6E64CcB98877C835DBaFFD93) |
+| SubVaultFactory | [`0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF`](https://robinhoodchain.blockscout.com/address/0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF) |
+| QuantumCheck | [`0xcC63f9732755e88659184BDb0C7c80924535BA87`](https://robinhoodchain.blockscout.com/address/0xcC63f9732755e88659184BDb0C7c80924535BA87) |
+| Copper canary | [`0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8`](https://robinhoodchain.blockscout.com/address/0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8) |
+
+## Robinhood Chain testnet (playground)
 
 Chain 46630, RPC `https://rpc.testnet.chain.robinhood.com`, explorer https://explorer.testnet.chain.robinhood.com, gas from https://faucet.testnet.chain.robinhood.com/. Addresses are also in `contracts/deployments.json`, `site.js` (`RH.testnet`) and the SDK (`deployments[46630]`).
 

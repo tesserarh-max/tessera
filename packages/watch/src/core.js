@@ -7,6 +7,13 @@ export const TESTNET = {
   factories: ['0x15BF6f8540885c6ED7422129C69d4b960477d266', '0xB7F47F1427E8372699b094dC8FD6223F41005475', '0xc29822ffC1815FD163B1D3a247e1134fC4814eB1', '0x21e06Dfb70ac76B35CBd2f1358f89A09d4651480', '0xed0d32bb068988b1c88cd020bd72e2d9dc944a40'],
   sentinel: '0x97536040666e84D6C33D82d240B59F50D55D291e',
 };
+export const MAINNET = {
+  factories: ['0x3d0d66F7261263f3F1679DdfFba0C0383958CA54'],
+  sentinel: '0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40',
+};
+// Network for vaults and the Sentinel: mainnet unless TESSERA_NET=testnet.
+const ON_TESTNET = typeof process !== 'undefined' && process.env && process.env.TESSERA_NET === 'testnet';
+export const APP = ON_TESTNET ? { ...NETS.testnet, ...TESTNET } : { ...NETS.mainnet, ...MAINNET };
 const SEL = { isVault: '0x652b9b41', owner: '0x8da5cb5b', nextLeaf: '0x66c7cb11', frozen: '0x054f7d9c', recovery: '0xddceafa9', highestTripped: '0xf35289c9', canary: '0x789c7215' };
 const ZERO = '0x0000000000000000000000000000000000000000';
 const word = (h) => h.padStart(64, '0');
@@ -17,10 +24,10 @@ export async function rpc(url, method, params, f = fetch) {
   if (j.error) throw new Error(j.error.message);
   return j.result;
 }
-const call = (to, data, f) => rpc(NETS.testnet.rpc, 'eth_call', [{ to, data }, 'latest'], f);
+const call = (to, data, f) => rpc(APP.rpc, 'eth_call', [{ to, data }, 'latest'], f);
 
 export async function kindOf(a, f) {
-  for (const fac of TESTNET.factories) {
+  for (const fac of APP.factories) {
     try { if (BigInt(await call(fac, SEL.isVault + word(a.slice(2).toLowerCase()), f))) return 'vault'; } catch {}
   }
   return 'wallet';
@@ -33,15 +40,15 @@ export async function readWallet(a, f) {
 }
 
 export async function readVault(a, f) {
-  const [o, l, fr, r, b] = await Promise.all([call(a, SEL.owner, f), call(a, SEL.nextLeaf, f), call(a, SEL.frozen, f), call(a, SEL.recovery, f), rpc(NETS.testnet.rpc, 'eth_getBalance', [a, 'latest'], f)]);
+  const [o, l, fr, r, b] = await Promise.all([call(a, SEL.owner, f), call(a, SEL.nextLeaf, f), call(a, SEL.frozen, f), call(a, SEL.recovery, f), rpc(APP.rpc, 'eth_getBalance', [a, 'latest'], f)]);
   const w = (i) => r.slice(2 + 64 * i, 2 + 64 * (i + 1));
   return { kind: 'vault', owner: '0x' + o.slice(26), left: 1024 - Number(BigInt(l)), frozen: BigInt(fr) !== 0n, recOwner: '0x' + w(0).slice(24), readyAt: Number(BigInt('0x' + w(2))), bal: BigInt(b).toString() };
 }
 
 export async function readSentinel(f) {
-  const [h, c] = await Promise.all([call(TESTNET.sentinel, SEL.highestTripped, f), call(TESTNET.sentinel, SEL.canary + word('0'), f)]);
+  const [h, c] = await Promise.all([call(APP.sentinel, SEL.highestTripped, f), call(APP.sentinel, SEL.canary + word('0'), f)]);
   const addr = '0x' + c.slice(26, 66), base = BigInt('0x' + c.slice(66, 130));
-  const bal = BigInt(await rpc(NETS.testnet.rpc, 'eth_getBalance', [addr, 'latest'], f));
+  const bal = BigInt(await rpc(APP.rpc, 'eth_getBalance', [addr, 'latest'], f));
   return { tripped: Number(BigInt(h)), drained: bal < base };
 }
 

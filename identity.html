@@ -13,7 +13,7 @@
   <div class="eyebrow">Identity</div>
   <h1>Post-quantum identity</h1>
   <p class="lead">An ML-DSA-44 key (NIST FIPS 204), made in this browser and linked to your wallet. The private key is encrypted with your password and never leaves this tab.</p>
-  <p class="warn" style="margin-top:18px">Your keys stay in this browser. You can publish your public key to the Tessera IdentityRegistry on Robinhood Chain Testnet so anyone can check a proof against it.</p>
+  <p class="warn" style="margin-top:18px">Your keys stay in this browser. You can publish your public key to the Tessera IdentityRegistry on Robinhood Chain so anyone can check a proof against it.</p>
 
   <div class="steps" id="tabs"><button class="on" data-t="gen">1. Generate</button><button data-t="sign">2. Sign a proof</button><button data-t="verify">3. Verify a proof</button></div>
 
@@ -33,7 +33,7 @@
       <h3>Your identity</h3>
       <dl class="kv" style="margin:14px 0"><dt>Scheme</dt><dd>ML-DSA-44 · FIPS 204</dd><dt>Public key</dt><dd id="pkLen">—</dd><dt>Identity id</dt><dd class="mono" id="idv" style="font-size:13px;word-break:break-all">—</dd><dt>Linked wallet</dt><dd id="lw">not connected</dd><dt>Stored</dt><dd id="st">—</dd></dl>
       <h4>Public key</h4><div class="hex" id="pk">—</div>
-      <h4 style="margin-top:20px">On-chain registry <span class="tag">testnet</span></h4>
+      <h4 style="margin-top:20px">On-chain registry</h4>
       <p class="muted" id="regSt">Connect a wallet to check.</p>
       <div class="cta"><button class="btn sm" id="regBtn">Register public key</button><button class="btn ghost sm" id="revBtn">Revoke</button></div>
       <p class="note">Publishes the 1,312-byte public key in an event and stores its hash for your wallet. Needs testnet ETH for gas (<a id="fct" href="#">faucet</a>).</p>
@@ -103,7 +103,7 @@ $('verBtn').onclick=async()=>{const o=$('vout');try{const p=JSON.parse($('vin').
   o.innerHTML=`<div class="result ${ok&&idOk?'good':'bad'}"><b>${ok&&idOk?'Valid proof':'Invalid proof'}</b><br>Signature: ${ok?'valid':'invalid'} · Identity id matches key: ${idOk?'yes':'no'} · On-chain registry (testnet): ${chain}<br>Identity ${RH.esc(body.identity||'')} · wallet ${RH.esc(body.wallet||'none')}</div>`}
   catch(e){o.innerHTML='<div class="result bad">Not a readable proof.</div>'}};
 
-const NET=RH.testnet;$('fct').href=NET.faucet;
+const NET=RH.app;if(NET.faucet)$('fct').href=NET.faucet;else $('fct').closest('p').innerHTML='Publishes the 1,312-byte public key in an event and stores its hash for your wallet. Needs a little ETH for gas.';
 const REG=[{type:'function',name:'register',stateMutability:'nonpayable',inputs:[{name:'publicKey',type:'bytes'}],outputs:[]},{type:'function',name:'revoke',stateMutability:'nonpayable',inputs:[],outputs:[]},{type:'function',name:'identityOf',stateMutability:'view',inputs:[{type:'address'}],outputs:[{name:'keyHash',type:'bytes32'},{name:'registeredAt',type:'uint64'},{name:'version',type:'uint32'}]}];
 async function rpc(method,params){const r=await fetch(NET.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result}
 async function onchain(wallet){const data=encodeFunctionData({abi:REG,functionName:'identityOf',args:[wallet]});const [keyHash,at,version]=decodeFunctionResult({abi:REG,functionName:'identityOf',data:await rpc('eth_call',[{to:NET.registry,data},'latest'])});return {keyHash,at:Number(at),version}}

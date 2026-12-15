@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manage vault — Tessera</title>
-<meta name="claude:search" content="Manage a Tessera vault on Robinhood Chain Testnet: read its status, fund it, look up agent leases, freeze it when the Sentinel trips, and send owner commands signed with the post-quantum backup phrase.">
+<meta name="claude:search" content="Manage a Tessera vault on Robinhood Chain: read its status, fund it, look up agent leases, freeze it when the Sentinel trips, and send owner commands signed with the post-quantum backup phrase.">
 <link rel="icon" href="favicon.svg">
 <meta property="og:title" content="Tessera — every key, set in stone">
 <meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
@@ -13,7 +13,7 @@
   <div class="eyebrow">Vault app</div>
   <h1>Manage a vault</h1>
   <p class="lead">Read a vault's state, fund it, check agent leases and send owner commands. Owner commands need the owner wallet and the 24-word backup phrase; the phrase stays in this tab.</p>
-  <p class="warn" style="margin-top:18px">Live on Robinhood Chain Testnet (chain 46630). <a href="vault.html">Create a vault</a></p>
+  <p class="note" style="margin-top:18px">Live on <span class="netlabel">Robinhood Chain</span>. <a href="vault.html">Create a vault</a></p>
 
   <div class="card" style="margin-top:24px">
     <label class="field"><span>Vault address</span><input id="va" placeholder="0x…" autocomplete="off"></label>
@@ -105,7 +105,7 @@ import {mnemonicToSeedSync,validateMnemonic,generateMnemonic} from 'https://cdn.
 import {wordlist} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/wordlists/english.js/+esm';
 import {keygen} from './hashsig.js';
 import {createPublicClient,http,isHex,encodeFunctionData,encodeAbiParameters,keccak256,encodePacked,parseEther,formatEther,isAddress,getAddress} from 'https://cdn.jsdelivr.net/npm/viem@2.31.0/+esm';
-const NET=RH.testnet,$=id=>document.getElementById(id);
+const NET=RH.app,$=id=>document.getElementById(id);
 const pub=createPublicClient({transport:http(NET.rpc)});
 const f=(name,outputs,inputs=[])=>({type:'function',name,stateMutability:'view',inputs:inputs.map(t=>({type:t})),outputs:outputs.map(t=>({type:t}))});
 const VAULT=[f('owner',['address']),f('sentinel',['address']),f('pqRoot',['bytes32']),f('nextLeaf',['uint32']),f('nonce',['uint256']),f('followLevel',['uint8']),f('frozen',['bool']),
@@ -128,7 +128,7 @@ const log=m=>{const l=$('log');l.textContent=(l.textContent==='—'?'':l.textCon
 const LV=['off','copper','silver','gold'];
 
 async function load(){const a=$('va').value.trim();if(!isAddress(a))return RH.toast('Enter a vault address');V=getAddress(a);
- if(await pub.getCode({address:V}).then(c=>!c||c==='0x'))return RH.toast('No contract at that address on testnet');
+ if(await pub.getCode({address:V}).then(c=>!c||c==='0x'))return RH.toast('No vault at that address on '+NET.name);
  history.replaceState(null,'','?v='+V);$('body').hidden=false;$('exp').href=NET.explorer+'/address/'+V;await status()}
 async function status(){
  const [owner,sentinel,root,leaf,nonce,follow,frozen,bal]=await Promise.all(['owner','sentinel','pqRoot','nextLeaf','nonce','followLevel','frozen'].map(x=>read(x)).concat(pub.getBalance({address:V})));

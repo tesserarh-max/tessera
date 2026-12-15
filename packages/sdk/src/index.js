@@ -22,8 +22,15 @@ export const robinhoodTestnet = defineChain({
   testnet: true,
 });
 
-/** Deployed Tessera contracts, by chain id. Mainnet is empty until an audit is done. */
+/** Deployed Tessera contracts, by chain id. */
 export const deployments = {
+  4663: {
+    factory: '0x3d0d66F7261263f3F1679DdfFba0C0383958CA54',
+    sentinel: '0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40',
+    identityRegistry: '0x89425Ac38383D18d6E64CcB98877C835DBaFFD93',
+    subVaultFactory: '0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF',
+    quantumCheck: '0xcC63f9732755e88659184BDb0C7c80924535BA87',
+  },
   46630: {
     factory: '0x15BF6f8540885c6ED7422129C69d4b960477d266',
     sentinel: '0x97536040666e84D6C33D82d240B59F50D55D291e',

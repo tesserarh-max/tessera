@@ -1,6 +1,6 @@
 {
   "name": "pqvault-sdk",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Tessera SDK: hash-based post-quantum owner keys and vault calls on Robinhood Chain",
   "type": "module",
   "main": "src/index.js",

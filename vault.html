@@ -12,7 +12,7 @@
 <main class="page"><div class="wrap">
   <div class="eyebrow">Vault app</div>
   <h1>Build a vault</h1>
-  <p class="lead">Six steps: choose your keys, write your agent policy, and get a config ready to deploy on Robinhood Chain Testnet. Already have one? <a href="manage.html">Manage a vault</a>.</p>
+  <p class="lead">Six steps: choose your keys, write your agent policy, and get a config ready to deploy on Robinhood Chain. Already have one? <a href="manage.html">Manage a vault</a>.</p>
   <div class="steps" id="steps"></div>
   <div class="grid g2 vgrid" style="align-items:start">
     <div class="card" id="pane"></div>
@@ -26,7 +26,7 @@
 </div></main>
 <script src="site.js"></script>
 <script type="module">
-const NET=RH.testnet;
+const NET=RH.app;
 import {generateMnemonic,mnemonicToSeedSync} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/+esm';
 import {wordlist} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/wordlists/english.js/+esm';
 import {keygen} from './hashsig.js';
@@ -64,10 +64,10 @@ const views=[
  <label class="field"><span>Lease length (days)</span><input type="number" id="days" value="${S.days}"></label>
  ${S.mods.has('Recipient list')?`<label class="field"><span>Addresses the agent may pay (one per line, optional)</span><textarea id="rc" placeholder="0x…">${RH.esc(S.recipients.join('\n'))}</textarea></label>`:''}`,
 ()=>{const cfg=config();return `<h3>Review</h3><p class="muted">Everything you chose, as one config.</p><pre class="hex" style="max-height:260px">${RH.esc(JSON.stringify(cfg,null,2))}</pre>
- <h4 style="margin-top:16px">MCP config for your agent</h4><pre class="hex">${RH.esc(JSON.stringify({tessera:{command:'npx',args:['-y','pqvault-mcp'],env:{TESSERA_VAULT:'(after deploy)',TESSERA_CHAIN:'46630',TESSERA_RPC:NET.rpc,TESSERA_AGENT_KEY_FILE:'~/.tessera-agent.key'}}},null,2))}</pre>
- <div class="cta"><button class="btn ghost sm" id="cp">Copy config</button><button class="btn sm" id="dep" ${NET.factory?"":"disabled"}>Deploy vault on testnet</button></div>
+ <h4 style="margin-top:16px">MCP config for your agent</h4><pre class="hex">${RH.esc(JSON.stringify({tessera:{command:'npx',args:['-y','pqvault-mcp'],env:{TESSERA_VAULT:'(after deploy)',TESSERA_CHAIN:String(NET.chainId),TESSERA_RPC:NET.rpc,TESSERA_AGENT_KEY_FILE:'~/.tessera-agent.key'}}},null,2))}</pre>
+ <div class="cta"><button class="btn ghost sm" id="cp">Copy config</button><button class="btn sm" id="dep" ${NET.factory?"":"disabled"}>Deploy vault</button></div>
  <p class="note">Deploying asks your wallet to confirm ${txCount()} transaction${txCount()>1?"s":""}: create the vault${/^0x[0-9a-fA-F]{40}$/.test(S.agentAddr)?", set the agent lease":""}${S.mods.has("Recipient list")&&S.recipients.length?", allow recipients":""}${S.guardians.length?", set guardians":""}. Each owner step is signed with one of your one-time post-quantum keys.</p>
- <div id="dlog" class="hex" style="margin-top:12px;max-height:220px">${NET.factory?"Ready. Deploys to Robinhood Chain Testnet (chain 46630). Your wallet needs testnet ETH for gas: "+NET.faucet:"The Tessera factory address is not set for this network yet (site.js → RH.factory). Contracts are written and tested; they deploy with one command."}</div>`}];
+ <div id="dlog" class="hex" style="margin-top:12px;max-height:220px">${NET.factory?"Ready. Deploys to "+NET.chainLabel+". Your wallet needs ETH on this network for gas"+(NET.faucet?": "+NET.faucet:"."):"The Tessera factory address is not set for this network yet (site.js → RH.factory). Contracts are written and tested; they deploy with one command."}</div>`}];
 async function deploy(){const log=m=>{$('dlog').textContent+='\n'+m};$('dlog').textContent='';
  try{if(!S.keys)throw new Error('Make your 24 words first (step 2)');const from=await RH.connect(NET);if(!from)return;
   const eth=RH.provider(),pub=createPublicClient({transport:http(NET.rpc)});
