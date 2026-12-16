@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About and roadmap — Tessera</title>
+<meta name="claude:search" content="About Tessera: why it exists, the principles it is built on, what has shipped and the roadmap for post-quantum security on Robinhood Chain.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum security for Robinhood Chain. Why we build it, and what comes next.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<style>
+.tl{position:relative;margin-top:28px;padding-left:34px}.tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:#35302b}
+.st{position:relative;margin-bottom:26px}.st:before{content:"";position:absolute;left:-31px;top:6px;width:14px;height:14px;border-radius:3px;background:#35302b}
+.st.done:before{background:#2fae86}.st.now:before{background:#e2b25a}
+.st h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.st ul{margin:8px 0 0 18px;color:var(--muted,#b3a99c)}.st li{margin:4px 0}
+</style></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">About</div>
+  <h1>Every key, set in stone.</h1>
+  <p class="lead">Every wallet that has ever sent a transaction has written its public key on chain, for good. A large quantum computer would need only that key. Tessera exists so that holders, traders and the AI agents working for them on Robinhood Chain are ready before that day, not after it.</p>
+
+  <div class="grid g3" style="margin-top:36px">
+    <div class="card"><h3>Two keys, always</h3><p class="muted" style="margin-top:6px">Your wallet stays as it is. Tessera adds a hash-based post-quantum key next to it, and every owner command needs both.</p></div>
+    <div class="card"><h3>Rules on chain</h3><p class="muted" style="margin-top:6px">Agents get a lease, not your keys. Caps, allowlists and expiry are enforced by a contract with no admin and no upgrade path.</p></div>
+    <div class="card"><h3>Proof over promises</h3><p class="muted" style="margin-top:6px">Open source under MIT, formally checked rules, and every feature shown with real transactions anyone can <a href="proof.html">verify</a>.</p></div>
+  </div>
+
+  <h2 id="roadmap" style="margin-top:56px">Roadmap</h2>
+  <p class="muted" style="margin-top:6px">Shipped items link to proof. Dates ahead are targets and are updated here as work lands.</p>
+  <div class="tl">
+    <div class="st done"><h3>December 2026 <span class="tag live">Shipped</span></h3><ul>
+      <li>Exposure scanner, explorer and ML-DSA-44 identity</li>
+      <li>Vault with two-key owner commands, Agent Gate, daily caps per token, guardian recovery, key rotation, sub-vaults, gas tank</li>
+      <li>Sentinel canaries and alerts: Monitor, <code>pqvault-watch</code>, hourly public watch</li>
+      <li>27 contract tests, 13 formally proven rules, <a href="report.html">public test report</a></li>
+      <li>SDK, MCP server and watcher on npm</li>
+      <li>Every feature live on testnet, then <b>live on Robinhood Chain mainnet</b> (December 15)</li></ul></div>
+    <div class="st now"><h3>Q1 2027 <span class="tag">Now</span></h3><ul>
+      <li>External security audit</li>
+      <li>$TSRA official launch and contract address on this site and @tesseravault</li>
+      <li>More Sentinel canaries on mainnet, with tiered value</li>
+      <li>Video guides and a community channel</li></ul></div>
+    <div class="st"><h3>Q2 2027 <span class="tag">Planned</span></h3><ul>
+      <li>Holder voting on the next module</li>
+      <li>Stateless post-quantum option (SLH-DSA) for vault owners</li>
+      <li>Bug bounty</li></ul></div>
+    <div class="st"><h3>Later <span class="tag">Planned</span></h3><ul>
+      <li>Tessera Chain: a layer 1 where every payment carries two signatures (<a href="chain.html">design and demo</a>)</li>
+      <li>2 : 1 bridge from $TSRA into native coins, after an outside review</li></ul></div>
+  </div>
+
+  <div class="card" style="margin-top:40px"><h3>Follow and build with us</h3>
+    <p class="muted" style="margin-top:6px">News and launches: <a href="https://x.com/tesseravault" target="_blank" rel="noopener">@tesseravault</a> on X. Code, issues and releases: <a href="https://github.com/tesserarh-max/tessera" target="_blank" rel="noopener">GitHub</a>. Security reports: <a href="security.html">security page</a>.</p></div>
+</div></main>
+<script src="site.js"></script>
+</body></html>

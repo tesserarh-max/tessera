@@ -12,10 +12,19 @@
 <main class="page"><div class="wrap">
   <div class="eyebrow">Verify it yourself</div>
   <h1>Don't trust the page. Read the chain.</h1>
-  <p class="lead">Every feature on this site has run on Robinhood Chain testnet. Below is the latest real transaction for each one, linked to the block explorer, so you can check what it did.</p>
+  <p class="lead">Tessera is live on Robinhood Chain mainnet. Every feature ran on testnet first. Below are the mainnet deployment and the latest real transaction for each feature, linked to the block explorer, so you can check what it did.</p>
   <p class="note" style="margin-top:14px" id="meta">Loading…</p>
 
-  <div id="feat" class="grid g2" style="margin-top:24px"></div>
+  <div class="card" id="mainnet" style="margin-top:24px">
+    <span class="pill good">Mainnet · chain 4663</span>
+    <h3 style="margin-top:8px">Live on Robinhood Chain mainnet</h3>
+    <p class="muted" style="margin-top:6px">Deployed on December 15, 2026, after every feature below passed on testnet. Read live from the mainnet RPC:</p>
+    <div class="grid g3" style="margin-top:14px"><div><b class="mono" id="mVaults">…</b><p class="muted">vaults created</p></div><div><b class="mono" id="mCanary">…</b><p class="muted">canary balance</p></div><div><b class="mono" id="mSentinel">…</b><p class="muted">Sentinel</p></div></div>
+    <div style="overflow-x:auto;margin-top:14px"><table><tr><th>Step</th><th>Address</th><th>Transaction</th></tr><tr><td>Sentinel deployed</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40">0xeD0d32…4A40</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0x9b5b6eee4bdfadfbebedd39cf4b250a49f93e0ff101a529abd18cf55470f98fa">0x9b5b6eee…</a></td></tr><tr><td>TesseraFactory deployed</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0x3d0d66F7261263f3F1679DdfFba0C0383958CA54">0x3d0d66…CA54</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0x8a3bd135417916854f36eb46684a8420a8e41283e8b54ee2fce137f45f844880">0x8a3bd135…</a></td></tr><tr><td>IdentityRegistry deployed</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0x89425Ac38383D18d6E64CcB98877C835DBaFFD93">0x89425A…FD93</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0x8ce2b3dc7deceeb77b6aa478cca27ca7e7f9dea5013d7309b5725c086eb127d7">0x8ce2b3dc…</a></td></tr><tr><td>SubVaultFactory deployed</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF">0x5a16f2…0baF</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0x04b9799a9dff79cf433629c7ba81d3bfcac2349def6af3de4b3079f8d01c854b">0x04b9799a…</a></td></tr><tr><td>QuantumCheck deployed</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0xcC63f9732755e88659184BDb0C7c80924535BA87">0xcC63f9…BA87</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0x0538253e6d6aa74c2a6374bb924979e2b249c1084426727df9c2d65b8bab4bb0">0x0538253e…</a></td></tr><tr><td>Copper canary funded</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8">0xd5987F…8aC8</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0x4b37a97552072977f18841c89b8807d5c3043458282b9f8aefe1699876ce695a">0x4b37a975…</a></td></tr><tr><td>Canary key revealed on chain (key then destroyed)</td><td class="mono"><a href="https://robinhoodchain.blockscout.com/address/0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8">0xd5987F…8aC8</a></td><td class="mono"><a href="https://robinhoodchain.blockscout.com/tx/0xa6ae5d64c41a8feaaa6a8d735129ba0720cf846ffc02a296d027299a6f1cbf43">0xa6ae5d64…</a></td></tr></table></div>
+  </div>
+
+  <h2 style="margin-top:40px">Every feature, proven on testnet first</h2>
+  <div id="feat" class="grid g2" style="margin-top:16px"></div>
 
   <div class="card" style="margin-top:24px">
     <h3>Things that were refused, on purpose</h3>
@@ -41,6 +50,12 @@ cd tessera && python3 scripts/collect-proof.py</pre>
   <div class="card" style="margin-top:20px"><h3>Every event</h3><div id="all" class="hex" style="margin-top:10px;max-height:420px"></div></div>
 </div></main>
 <script src="site.js"></script>
+<script>
+{const M=RH.mainnet,rpc=async(method,params)=>{const r=await fetch(M.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result};
+const $=id=>document.getElementById(id);
+(async()=>{try{const [v,b,h]=await Promise.all([rpc('eth_call',[{to:M.factory,data:'0xa7c6a100'},'latest']),rpc('eth_getBalance',[M.canary,'latest']),rpc('eth_call',[{to:M.sentinel,data:'0xf35289c9'},'latest'])]);
+$('mVaults').textContent=Number(BigInt(v));$('mCanary').textContent=RH.eth(b)+' ETH';$('mSentinel').textContent=BigInt(h)===0n?'quiet':'tripped'}catch(e){$('mVaults').textContent='—'}})()}
+</script>
 <script>
 {
 const T=RH.testnet,$=id=>document.getElementById(id);
