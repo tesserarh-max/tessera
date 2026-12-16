@@ -9,8 +9,7 @@
     "QuantumCheck": "0xcC63f9732755e88659184BDb0C7c80924535BA87",
     "copperCanary": "0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8",
     "explorer": "https://robinhoodchain.blockscout.com",
-    "deployBlockNote": "deployed 2026-12-15",
-    "TSRA": "0x8579C84e71999e728CEF282401EcC4a4D50DB74f"
+    "deployBlockNote": "deployed 2026-12-15"
   },
   "robinhood-testnet": {
     "chainId": 46630,

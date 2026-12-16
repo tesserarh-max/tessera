@@ -100,7 +100,6 @@ Chain 4663, RPC `https://rpc.mainnet.chain.robinhood.com`, explorer https://robi
 | IdentityRegistry | [`0x89425Ac38383D18d6E64CcB98877C835DBaFFD93`](https://robinhoodchain.blockscout.com/address/0x89425Ac38383D18d6E64CcB98877C835DBaFFD93) |
 | SubVaultFactory | [`0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF`](https://robinhoodchain.blockscout.com/address/0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF) |
 | QuantumCheck | [`0xcC63f9732755e88659184BDb0C7c80924535BA87`](https://robinhoodchain.blockscout.com/address/0xcC63f9732755e88659184BDb0C7c80924535BA87) |
-| **$TSRA token** | [`0x8579C84e71999e728CEF282401EcC4a4D50DB74f`](https://robinhoodchain.blockscout.com/token/0x8579C84e71999e728CEF282401EcC4a4D50DB74f) |
 | Copper canary | [`0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8`](https://robinhoodchain.blockscout.com/address/0xd5987FDbe0b139eAaf4728a1A788a45eACDa8aC8) |
 
 ## Robinhood Chain testnet (playground)
