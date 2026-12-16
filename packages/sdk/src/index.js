@@ -30,6 +30,7 @@ export const deployments = {
     identityRegistry: '0x89425Ac38383D18d6E64CcB98877C835DBaFFD93',
     subVaultFactory: '0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF',
     quantumCheck: '0xcC63f9732755e88659184BDb0C7c80924535BA87',
+    tsra: '0x8579C84e71999e728CEF282401EcC4a4D50DB74f',
   },
   46630: {
     factory: '0x15BF6f8540885c6ED7422129C69d4b960477d266',
