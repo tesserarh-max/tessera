@@ -1,4 +1,4 @@
 {
   "private": true,
-  "workspaces": ["sdk", "mcp", "watch"]
+  "workspaces": ["sdk", "mcp", "watch", "agent"]
 }

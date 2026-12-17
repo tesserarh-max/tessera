@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Agent — Tessera</title>
+<meta name="claude:search" content="Tessera AI Agent: an AI that manages a Robinhood Chain treasury through a Tessera vault. The Gate checks every action against the owner rules before it is sent; refusals cost nothing and are logged.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault for Robinhood Chain.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+<main class="page"><div class="wrap">
+  <div class="eyebrow">AI Agent</div>
+  <h1>An AI agent, on a leash</h1>
+  <p class="lead">Let an AI manage money on Robinhood Chain without handing it the keys. The agent works through your Tessera vault, and the vault's Gate checks every action against your rules before anything moves.</p>
+
+  <div class="grid g4" style="margin-top:28px">
+    <div class="card"><h3>Lease</h3><p class="muted">The agent can act only until the date you set. Revoke it with one command.</p></div>
+    <div class="card"><h3>Daily limits</h3><p class="muted">A cap on ETH per day, and a separate cap per token.</p></div>
+    <div class="card"><h3>Allowlists</h3><p class="muted">It can pay only recipients you listed and call only contracts you allowed.</p></div>
+    <div class="card"><h3>Kill switch</h3><p class="muted">If the Sentinel canary trips, the vault freezes and the agent stops.</p></div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>How one action flows</h3>
+    <pre class="hex" style="margin-top:10px">AI decides  →  agent tool  →  Gate check (free simulation)  →  REFUSED: reason, nothing sent, no gas
+                                                           →  ALLOWED: sent on chain, logged</pre>
+    <p class="muted" style="margin-top:8px">The AI never holds the owner keys. It only has a leased agent key, and every refusal is a real, checkable answer from the vault on <span class="netlabel"></span>.</p>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>Test the leash</h3>
+    <p class="muted" style="margin-top:6px">Ask any Tessera vault what it would do if an agent tried a payment. This is a read-only simulation: nothing is signed or sent.</p>
+    <div class="grid g2" style="margin-top:12px">
+      <label class="field" style="margin:0"><span>Vault</span><input id="tv" placeholder="0x… vault" spellcheck="false"></label>
+      <label class="field" style="margin:0"><span>Agent address</span><input id="ta" placeholder="0x… agent" spellcheck="false"></label>
+      <label class="field" style="margin:0"><span>Pay to</span><input id="tr" placeholder="0x… recipient" spellcheck="false"></label>
+      <label class="field" style="margin:0"><span>Amount (ETH)</span><input id="tm" value="0.001"></label>
+    </div>
+    <div class="cta" style="margin-top:12px"><button class="btn" id="tBtn">Try it</button></div>
+    <pre class="hex" id="tOut" style="margin-top:10px">—</pre>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>Leash Cam</h3>
+    <p class="muted" style="margin-top:6px">Live view of an agent on a vault: its lease, what is left today, and its latest allowed actions.</p>
+    <div class="grid g2" style="margin-top:12px;align-items:end">
+      <label class="field" style="margin:0"><span>Vault</span><input id="cv" placeholder="0x… vault" spellcheck="false"></label>
+      <label class="field" style="margin:0"><span>Agent address</span><input id="ca" placeholder="0x… agent" spellcheck="false"></label>
+    </div>
+    <div class="cta" style="margin-top:12px"><button class="btn" id="cBtn">Watch</button></div>
+    <div id="cOut" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>Run your own agent</h3>
+    <p class="muted" style="margin-top:6px">Open source, runs on your machine. Claude is the brain; Tessera is the leash. Give the agent a lease from <a href="manage.html">Manage a vault</a> first.</p>
+    <pre class="hex" style="margin-top:8px">export TESSERA_AGENT_KEY=0x…        # the leased agent key, never your owner key
+export ANTHROPIC_API_KEY=…          # or: ant auth login
+npx tessera-agent probe  --vault 0xYourVault    # tries what the leash must stop; sends nothing
+npx tessera-agent status --vault 0xYourVault
+npx tessera-agent run    --vault 0xYourVault --goal "Pay each listed contributor 0.001 ETH" --dry-run</pre>
+    <p class="note" style="margin-top:8px">Drop <code>--dry-run</code> to let allowed actions go on chain. Add <code>--journal log.jsonl</code> to keep every attempt and refusal. Prefer your own AI app? Use the <a href="docs.html">MCP server</a> <code>pqvault-mcp</code>. Source: <a href="https://github.com/tesserarh-max/tessera/tree/main/packages/agent" target="_blank" rel="noopener">packages/agent</a>.</p>
+  </div>
+</div></main>
+<script src="site.js"></script>
+<script>
+const ERR={'0x41dbb51e':['IsFrozen','the vault is frozen by the kill switch'],'0x07cac028':['NoLease','this agent has no lease'],'0x5f9b55ea':['LeaseExpired','the lease has expired'],'0x48cbf26d':['TargetNotAllowed','contract not on the allowlist'],'0x4ccc1eec':['RecipientNotAllowed','recipient not on the allowlist'],'0x342fa66d':['OverCap','over the daily ETH limit'],'0x99325a70':['OverTokenCap','over the daily token limit'],'0xa5fa8d2b':['CallFailed','the target rejected the call']};
+const isA=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
+const pad=h=>h.replace(/^0x/,'').toLowerCase().padStart(64,'0');
+const rpc=async(method,params)=>{const r=await fetch(RH.app.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});return r.json()};
+const eth=w=>{const s=BigInt(w).toString().padStart(19,'0');return (s.slice(0,-18)+'.'+s.slice(-18)).replace(/\.?0+$/,'')};
+const wei=e=>{const [a,b='']=String(e).trim().split('.');return BigInt(a||'0')*10n**18n+BigInt((b+'0'.repeat(18)).slice(0,18))};
+const v=id=>document.getElementById(id).value.trim();
+const q=new URLSearchParams(location.search);['vault','agent'].forEach((k,i)=>{if(q.get(k)){document.getElementById(['tv','ta'][i]).value=q.get(k);document.getElementById(['cv','ca'][i]).value=q.get(k)}});
+
+document.getElementById('tBtn').onclick=async()=>{
+  const o=document.getElementById('tOut');const vault=v('tv'),agent=v('ta'),to=v('tr');
+  if(![vault,agent,to].every(isA)){o.textContent='Enter three 0x addresses.';return}
+  let val;try{val=wei(v('tm'))}catch{o.textContent='Amount is not a number.';return}
+  o.textContent='Asking the vault…';
+  const code=await rpc('eth_getCode',[vault,'latest']).catch(()=>({}));
+  if(!code.result||code.result==='0x'){o.textContent='No contract at that vault address on '+RH.app.name+'. Check the address, or switch network in the menu.';return}
+  const data='0x8fffa5cd'+pad(to)+pad('0x'+val.toString(16))+pad('0x60')+pad('0x0');
+  try{
+    const j=await rpc('eth_call',[{from:agent,to:vault,data},'latest']);
+    if(!j.error){o.textContent='✅ ALLOWED\nThe Gate would let this agent send '+eth(val)+' ETH to '+to+'.';return}
+    const d=(j.error.data&&(j.error.data.data||j.error.data))||'';const sel=typeof d==='string'?d.slice(0,10):'';
+    const e=ERR[sel];
+    o.textContent=e?'⛓️ REFUSED: '+e[0]+'\n'+e[1]+'. Nothing would be sent, no gas spent.':'⛓️ REFUSED\n'+(j.error.message||'reverted')+(sel?'':' (is this a Tessera vault on '+RH.app.name+'?)');
+  }catch(e){o.textContent='Could not reach the chain: '+e.message}
+};
+
+document.getElementById('cBtn').onclick=async()=>{
+  const out=document.getElementById('cOut');const vault=v('cv'),agent=v('ca');
+  if(!isA(vault)||!isA(agent)){out.textContent='Enter a vault and an agent address.';return}
+  out.textContent='Reading…';
+  try{
+    const [l,f,b,head]=await Promise.all([rpc('eth_call',[{to:vault,data:'0xd74d1f43'+pad(agent)},'latest']),rpc('eth_call',[{to:vault,data:'0x054f7d9c'},'latest']),rpc('eth_getBalance',[vault,'latest']),rpc('eth_blockNumber',[])]);
+    if(!l.result||l.result==='0x'){out.textContent='That address does not look like a Tessera vault on '+RH.app.name+'.';return}
+    const w=l.result.slice(2).match(/.{64}/g).map(x=>BigInt('0x'+x));const [exp,day,cap,spent]=w;
+    const now=BigInt(Math.floor(Date.now()/1000));const today=now/86400n;const sp=day===today?spent:0n;
+    const frozen=f.result&&BigInt(f.result)!==0n;
+    const from=BigInt(head.result)>500000n?'0x'+(BigInt(head.result)-500000n).toString(16):'0x0';
+    const logs=await rpc('eth_getLogs',[{address:vault,fromBlock:from,toBlock:'latest',topics:['0x9604a250deb931e054dc9b49a198cbf94f78de655cccd981aba09e498ff1ddc2','0x'+pad(agent)]}]);
+    const rows=(logs.result||[]).slice(-20).reverse().map(x=>`<div class="row" style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line,#333)"><span>→ <code>${'0x'+x.topics[2].slice(26,32)}…${x.topics[2].slice(-4)}</code> · ${eth('0x'+x.data.slice(2,66))} ETH</span><a href="${RH.app.explorer}/tx/${x.transactionHash}" target="_blank" rel="noopener">tx</a></div>`).join('');
+    out.innerHTML=`<div class="grid g4"><div class="card"><h5>Status</h5><b>${frozen?'Frozen':exp===0n?'No lease':exp>now?'On a leash':'Lease ended'}</b></div><div class="card"><h5>Limit / day</h5><b>${eth(cap)} ETH</b></div><div class="card"><h5>Left today</h5><b>${eth(cap>sp?cap-sp:0n)} ETH</b></div><div class="card"><h5>Vault balance</h5><b>${eth(b.result)} ETH</b></div></div><p class="note" style="margin-top:10px">${exp>0n?'Lease ends '+new Date(Number(exp)*1000).toUTCString():''}</p><h5 style="margin-top:12px">Latest allowed actions</h5>${rows||'<p class="muted">None in recent blocks.</p>'}`;
+  }catch(e){out.textContent='Could not reach the chain: '+e.message}
+};
+</script>
+</body></html>
