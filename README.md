@@ -67,7 +67,7 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 | Folder | What it is | Status |
 |---|---|---|
 | `/` (HTML) | Website: scanner, identity, vault app, explorer, monitor, docs | Live at tesseravault.xyz |
-| `contracts/` | Vault with agent Gate, hash-based owner signatures, guardian recovery, factory, sub-vaults, Sentinel, identity registry, $TSRA | 27 Foundry tests, 13 Halmos rules. Live on mainnet and testnet |
+| `contracts/` | Vault with agent Gate, hash-based owner signatures, guardian recovery, factory, sub-vaults, Sentinel, identity registry, test token | 27 Foundry tests, 13 Halmos rules. Live on mainnet and testnet |
 | `packages/sdk` | [`pqvault-sdk`](https://www.npmjs.com/package/pqvault-sdk): signer, owner / agent / guardian clients, exposure check | On npm |
 | `packages/mcp` | [`pqvault-mcp`](https://www.npmjs.com/package/pqvault-mcp): MCP server so an AI agent acts through a vault | On npm |
 | `packages/watch` | [`pqvault-watch`](https://www.npmjs.com/package/pqvault-watch): 24/7 alerts to Telegram, Discord, Slack, ntfy, webhooks | On npm |

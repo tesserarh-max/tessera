@@ -36,7 +36,10 @@
     <tr><td>Owner command with the right wallet but no post-quantum signature</td><td><span class="pill bad">refused</span> BadPQSignature</td></tr>
     <tr><td>Re-using a one-time key</td><td><span class="pill bad">refused</span> LeafUsed</td></tr>
     <tr><td>Guardians finishing a recovery before the waiting period</td><td><span class="pill bad">refused</span> NotReady</td></tr>
-    <tr><td>Agent acting while the vault is frozen</td><td><span class="pill bad">refused</span> IsFrozen</td></tr></table>
+    <tr><td>Agent acting while the vault is frozen</td><td><span class="pill bad">refused</span> IsFrozen</td></tr>
+    <tr><td>Agent with no lease, or a lease that ended</td><td><span class="pill bad">refused</span> NoLease / LeaseExpired</td></tr>
+    <tr><td>Agent calls a contract that is not on the list</td><td><span class="pill bad">refused</span> TargetNotAllowed</td></tr></table>
+    <p class="note" style="margin-top:8px">Ask a live vault yourself, for free: <a href="agent.html">Test the leash</a>.</p>
   </div>
 
   <div class="card" style="margin-top:20px">

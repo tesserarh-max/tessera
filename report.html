@@ -19,6 +19,7 @@
     <div class="card"><span class="pill good">4 / 4 + 10 / 10 pass</span><h3 style="margin-top:8px">SDK</h3><p class="muted" style="margin-top:6px">HashSig sign/verify unit tests, then an end-to-end run on a local node: deploy, owner command, agent within cap, over cap refused, unlisted refused, status, recovery proposed, early execute refused, owner cancel, exposure check.</p></div>
     <div class="card"><span class="pill good">7 / 7 pass</span><h3 style="margin-top:8px">MCP server</h3><p class="muted" style="margin-top:6px">Refuses to start with an owner key, lists its tools, reads status, sends within cap, refuses over cap, refuses an unlisted recipient.</p></div>
     <div class="card"><span class="pill good">4 / 4 pass</span><h3 style="margin-top:8px">Watcher (pqvault-watch)</h3><p class="muted" style="margin-top:6px">Detects exposed keys, recoveries, owner changes, freezes, low keys and balance drops; delivers to Telegram, ntfy and webhooks; reports failed deliveries. Checked live against testnet with a real alert to a webhook.</p></div>
+    <div class="card"><span class="pill good">6 / 6 + 10 / 10 pass</span><h3 style="margin-top:8px">AI agent (tessera-agent)</h3><p class="muted" style="margin-top:6px">Unit tests, then end to end on a local chain: NoLease, RecipientNotAllowed, OverCap and TargetNotAllowed refused with nothing sent; an allowed payment sent on chain; every Claude tool routed through the Gate. Leash test on the website checked against a live testnet vault (LeaseExpired).</p></div>
     <div class="card"><span class="pill good">13 / 13 proven</span><h3 style="margin-top:8px">Formal rules (Halmos)</h3><p class="muted" style="margin-top:6px">Agent limits, freezes, owner-only commands and recovery rules, proved for every input. <a href="#formal">See the rules.</a></p></div>
     <div class="card"><span class="pill good">no high findings</span><h3 style="margin-top:8px">Static analysis (Slither)</h3><p class="muted" style="margin-top:6px">102 detectors, 32 results, each reviewed in <a href="https://github.com/tesserarh-max/tessera/blob/main/AUDIT.md">AUDIT.md</a>.</p></div>
     <div class="card"><span class="pill good">all accepted</span><h3 style="margin-top:8px">Live testnet</h3><p class="muted" style="margin-top:6px">Wizard deploy in a browser, every Manage command (lease, lists, follow, unfreeze, guardians, cancel, rotate, gas tank, sub-vaults), identity register and verify, MCP agent spending exactly up to its cap with two concurrent calls. <a href="proof.html">See the transactions.</a></p></div>
@@ -51,6 +52,7 @@
 cd packages/sdk && npm test && node test/e2e.mjs
 cd packages/mcp && node test/smoke.mjs
 cd packages/watch && npm test
+cd packages/agent && npm test && node test/e2e.mjs
 cd contracts && halmos --match-contract "GateRules|VaultRules"
 python3 scripts/collect-proof.py</pre></div>
 </div></main>
