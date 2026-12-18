@@ -116,6 +116,17 @@ Chain 46630, RPC `https://rpc.testnet.chain.robinhood.com`, explorer https://exp
 
 All contracts are source-verified on the testnet explorer.
 
+## AI agent on a leash
+
+Let Claude manage a small treasury without handing it the keys. `tessera-agent` checks every action against the vault's Gate first: refusals cost nothing and are logged, allowed actions go on chain.
+
+```bash
+npx tessera-agent probe --vault 0xYourVault
+npx tessera-agent run   --vault 0xYourVault --goal "Pay each listed contributor 0.001 ETH" --dry-run
+```
+
+Live view and a free "test the leash" check: [tesseravault.xyz/agent.html](https://tesseravault.xyz/agent.html) · Source: [packages/agent](packages/agent)
+
 ## Use it from code
 
 ```bash

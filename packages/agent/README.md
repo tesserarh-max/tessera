@@ -17,6 +17,8 @@ npx tessera-agent status --vault 0xYourVault
 npx tessera-agent run    --vault 0xYourVault --goal "Pay each listed contributor 0.001 ETH" --dry-run
 ```
 
+Share what happened: `npx tessera-agent posts --journal log.jsonl` prints short updates and a scoreboard (offline).
+
 Options: `--net mainnet|testnet`, `--rpc URL`, `--journal log.jsonl`, `--model`, `--effort`, `--steps`.
 
 ## In code

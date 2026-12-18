@@ -11,11 +11,24 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i > 0 ? args[i 
 const flag = (k) => args.includes('--' + k);
 
 if (!cmd || flag('help')) {
-  console.log(`tessera-agent <status|run|probe> --vault 0x... [--net mainnet|testnet] [--rpc URL]
+  console.log(`tessera-agent <status|run|probe|posts> --vault 0x... [--net mainnet|testnet] [--rpc URL]
   run   --goal "..." [--dry-run] [--model claude-opus-5-5] [--effort medium] [--steps 12] [--journal file.jsonl]
   probe tries actions the Gate should refuse; nothing is sent
+  posts --journal file.jsonl [--last 10]   short updates to share, from a journal (offline)
 The agent key is read from TESSERA_AGENT_KEY. It only needs a lease on the vault and a little ETH for gas.`);
   process.exit(cmd ? 0 : 1);
+}
+if (cmd === 'posts') {
+  // Offline: turn a journal into short updates to share. No key or network needed.
+  const { readFileSync } = await import('node:fs');
+  const file = opt('journal');
+  if (!file) { console.error('Pass --journal file.jsonl'); process.exit(1); }
+  const rows = readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const stats = { attempts: rows.length, done: rows.filter((r) => r.result === 'done').length, refused: rows.filter((r) => r.result === 'refused' || r.result === 'reverted').length };
+  const last = Number(opt('last', 10));
+  for (const r of rows.slice(-last)) console.log(postFor(r) + '\n---');
+  console.log(scoreboard(stats));
+  process.exit(0);
 }
 const key = process.env.TESSERA_AGENT_KEY;
 const vault = opt('vault');

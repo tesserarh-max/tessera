@@ -47,4 +47,4 @@ Testnet addresses: see `contracts/deployments.json`. In `site.js`, `RH.mainnet` 
 - Verify mainnet contracts on Blockscout (manual; automated verify is blocked by Cloudflare).
 - First mainnet vault with a leased agent, for a live Leash Cam demo.
 - Confirm tessera-agent 0.1.0 is fully live on npm.
-- AI Agent section in docs.html and README.
+- Decision (Dec 2026): no new token for the AI agent; it is a Tessera demo and content source only.
