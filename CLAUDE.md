@@ -26,6 +26,10 @@ Mainnet contracts:
 
 Testnet addresses: see `contracts/deployments.json`. In `site.js`, `RH.mainnet` / `RH.testnet` hold addresses and `RH.app` is the network chosen in the nav (localStorage key `tessera-net`).
 
+Demo vaults (agent leased, small balance, used by the "Use the demo vault" button on agent.html):
+- Mainnet: vault `0x9B7c9bF3783A34cD2134629ed00921bb8C4C04e5`, agent `0x0C2303BB9C7441C66Cdd0b0E4632e9C7D9A47E71`, lease until 18 Jan 2027, 0.00002 ETH/day, one allowed recipient (the deployer).
+- Testnet: vault `0xC0d92EaD2fe9aCf9B1ea2a3fa5F883917da87C2d`, agent `0x72B8a594A7477C41dA3Bd89C85049a7aedc74d19`, lease until 17 Jan 2027.
+
 ## How things work
 - Vault owner commands are signed with a hash-based (post-quantum) key tree: 1024 one-time signatures.
 - Agents act through the **Gate** (`contracts/src/Gate.sol`): lease, daily ETH cap, per-token caps, recipient and target allowlists, frozen by the Sentinel.
@@ -45,6 +49,5 @@ Testnet addresses: see `contracts/deployments.json`. In `site.js`, `RH.mainnet` 
 
 ## Open items
 - Verify mainnet contracts on Blockscout (manual; automated verify is blocked by Cloudflare).
-- First mainnet vault with a leased agent, for a live Leash Cam demo.
 - Confirm tessera-agent 0.1.0 is fully live on npm.
 - Decision (Dec 2026): no new token for the AI agent; it is a Tessera demo and content source only.

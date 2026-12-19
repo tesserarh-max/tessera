@@ -38,7 +38,7 @@
       <label class="field" style="margin:0"><span>Pay to</span><input id="tr" placeholder="0x… recipient" spellcheck="false"></label>
       <label class="field" style="margin:0"><span>Amount (ETH)</span><input id="tm" value="0.001"></label>
     </div>
-    <div class="cta" style="margin-top:12px"><button class="btn" id="tBtn">Try it</button></div>
+    <div class="cta" style="margin-top:12px"><button class="btn" id="tBtn">Try it</button><button class="btn ghost" id="demoBtn">Use the demo vault</button></div>
     <pre class="hex" id="tOut" style="margin-top:10px">—</pre>
   </div>
 
@@ -76,6 +76,8 @@ const wei=e=>{const [a,b='']=String(e).trim().split('.');return BigInt(a||'0')*1
 const v=id=>document.getElementById(id).value.trim();
 const q=new URLSearchParams(location.search);['vault','agent'].forEach((k,i)=>{if(q.get(k)){document.getElementById(['tv','ta'][i]).value=q.get(k);document.getElementById(['cv','ca'][i]).value=q.get(k)}});
 
+const DEMO={mainnet:{v:'0x9B7c9bF3783A34cD2134629ed00921bb8C4C04e5',a:'0x0C2303BB9C7441C66Cdd0b0E4632e9C7D9A47E71',r:'0x56DFcf1489345d6e9c8C96630Fe55fEd36D3579B',m:'0.00001'},testnet:{v:'0xC0d92EaD2fe9aCf9B1ea2a3fa5F883917da87C2d',a:'0x72B8a594A7477C41dA3Bd89C85049a7aedc74d19',r:'0x000000000000000000000000000000000000f00d',m:'0.00001'}};
+document.getElementById('demoBtn').onclick=()=>{const d=DEMO[RH.net];[['tv',d.v],['ta',d.a],['tr',d.r],['tm',d.m],['cv',d.v],['ca',d.a]].forEach(([i,x])=>document.getElementById(i).value=x);document.getElementById('tOut').textContent='Demo vault loaded. Try it, then change "Pay to" or the amount to see the leash refuse.'};
 document.getElementById('tBtn').onclick=async()=>{
   const o=document.getElementById('tOut');const vault=v('tv'),agent=v('ta'),to=v('tr');
   if(![vault,agent,to].every(isA)){o.textContent='Enter three 0x addresses.';return}
