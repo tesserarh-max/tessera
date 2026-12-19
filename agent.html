@@ -61,6 +61,7 @@ export ANTHROPIC_API_KEY=…          # or: ant auth login
 npx tessera-agent probe  --vault 0xYourVault    # tries what the leash must stop; sends nothing
 npx tessera-agent status --vault 0xYourVault
 npx tessera-agent run    --vault 0xYourVault --goal "Pay each listed contributor 0.001 ETH" --dry-run</pre>
+    <p class="note" style="margin-top:8px">Gas and optional priority tips are paid by the agent key, never by the vault, so keep only a little ETH on it.</p>
     <p class="note" style="margin-top:8px">Drop <code>--dry-run</code> to let allowed actions go on chain. Add <code>--journal log.jsonl</code> to keep every attempt and refusal. Prefer your own AI app? Use the <a href="docs.html">MCP server</a> <code>pqvault-mcp</code>. Source: <a href="https://github.com/tesserarh-max/tessera/tree/main/packages/agent" target="_blank" rel="noopener">packages/agent</a>.</p>
   </div>
 </div></main>
