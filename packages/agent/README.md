@@ -19,7 +19,7 @@ npx tessera-agent run    --vault 0xYourVault --goal "Pay each listed contributor
 
 Share what happened: `npx tessera-agent posts --journal log.jsonl` prints short updates and a scoreboard (offline).
 
-Options: `--net mainnet|testnet`, `--rpc URL`, `--journal log.jsonl`, `--model`, `--effort`, `--steps`.
+Options: `--net mainnet|testnet`, `--rpc URL`, `--journal log.jsonl`, `--model`, `--effort`, `--steps`, `--tip-gwei N` (optional Priority Gas Auctions tip, paid by the agent key, hard ceiling `--max-tip-gwei`, default 1).
 
 ## In code
 

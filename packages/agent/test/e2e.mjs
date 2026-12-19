@@ -49,10 +49,14 @@ try {
   r = await agent.sendEth(friend, '0.2', 'pay friend');
   ok(r.result === 'done' && (await pub.getBalance({ address: friend })) - before === parseEther('0.2'), 'allowed payment sent on chain, tx ' + r.hash.slice(0, 10));
 
+  const tipped = createAgent({ vault, key: K1, chain, rpc, tipGwei: '0.5' });
+  const tr0 = await tipped.sendEth(friend, '0.01', 'with priority tip');
+  const tx0 = await pub.getTransaction({ hash: tr0.hash });
+  ok(tr0.result === 'done' && tx0.maxPriorityFeePerGas === 500000000n, 'priority tip 0.5 gwei set on the transaction, paid by the agent key');
   const tools = Object.fromEntries(makeTools(agent).map((t) => [t.name, t]));
   const st = JSON.parse(await tools.vault_status.run({}));
-  ok(st.lease.active && st.lease.leftTodayEth === '0.3', 'tool vault_status: left today ' + st.lease.leftTodayEth + ' ETH');
-  const tr = JSON.parse(await tools.send_eth.run({ to: friend, amount_eth: '0.31', reason: 'tool test' }));
+  ok(st.lease.active && st.lease.leftTodayEth === '0.29', 'tool vault_status: left today ' + st.lease.leftTodayEth + ' ETH');
+  const tr = JSON.parse(await tools.send_eth.run({ to: friend, amount_eth: '0.3', reason: 'tool test' }));
   ok(tr.result === 'refused' && tr.reason === 'OverCap', 'tool send_eth goes through the leash: OverCap');
   ok((await tools.is_allowed_recipient.run({ address: stranger })) === 'false', 'tool is_allowed_recipient');
 

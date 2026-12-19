@@ -13,6 +13,7 @@ const flag = (k) => args.includes('--' + k);
 if (!cmd || flag('help')) {
   console.log(`tessera-agent <status|run|probe|posts> --vault 0x... [--net mainnet|testnet] [--rpc URL]
   run   --goal "..." [--dry-run] [--model claude-opus-5-5] [--effort medium] [--steps 12] [--journal file.jsonl]
+  --tip-gwei N      optional priority tip (Priority Gas Auctions), paid by the agent key; ceiling --max-tip-gwei (default 1)
   probe tries actions the Gate should refuse; nothing is sent
   posts --journal file.jsonl [--last 10]   short updates to share, from a journal (offline)
 The agent key is read from TESSERA_AGENT_KEY. It only needs a lease on the vault and a little ETH for gas.`);
@@ -36,7 +37,7 @@ if (!key || !vault) { console.error('Set TESSERA_AGENT_KEY and pass --vault'); p
 
 const agent = createAgent({
   vault, key, net: opt('net', 'mainnet'), rpc: opt('rpc'), dryRun: flag('dry-run') || cmd === 'probe',
-  journal: opt('journal'),
+  journal: opt('journal'), tipGwei: opt('tip-gwei'), maxTipGwei: opt('max-tip-gwei'),
   onEvent: (row) => console.log('\n' + postFor(row)),
 });
 const show = (o) => console.log(JSON.stringify(o, (k, v) => (typeof v === 'bigint' ? v.toString() : v), 2));

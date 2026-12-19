@@ -1,7 +1,7 @@
 // Tessera Agent core: the leash between an AI and a vault.
 // Every action goes through `attempt`: it simulates agentCall first (free, no gas), so a refusal
 // by the Gate costs nothing and is logged; only actions the Gate accepts are sent on chain.
-import { createPublicClient, createWalletClient, http, parseEther, formatEther, encodeFunctionData, erc20Abi, BaseError, ContractFunctionRevertedError } from 'viem';
+import { createPublicClient, createWalletClient, http, parseEther, formatEther, parseGwei, encodeFunctionData, erc20Abi, BaseError, ContractFunctionRevertedError } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { appendFileSync } from 'node:fs';
 import { vaultAbi, vaultStatus, robinhood, robinhoodTestnet } from 'pqvault-sdk';
@@ -43,6 +43,16 @@ export function createAgent(opts) {
   const wallet = opts.walletClient || createWalletClient({ chain, transport, account });
   const vault = opts.vault;
   const stats = { attempts: 0, done: 0, refused: 0, byReason: {} };
+  // Optional priority tip (EIP-1559 maxPriorityFeePerGas), paid by the agent key, never by the vault.
+  // tipGwei is what the agent offers; maxTipGwei is a hard ceiling the agent will not exceed.
+  const maxTip = parseGwei(String(opts.maxTipGwei ?? '1'));
+  const tip = opts.tipGwei != null ? parseGwei(String(opts.tipGwei)) : null;
+  if (tip != null && tip > maxTip) throw new Error(`tip ${opts.tipGwei} gwei is above the ceiling of ${opts.maxTipGwei ?? 1} gwei`);
+  const fees = async () => {
+    if (tip == null) return {};
+    const est = await pub.estimateFeesPerGas();
+    return { maxPriorityFeePerGas: tip, maxFeePerGas: est.maxFeePerGas + tip };
+  };
 
   const log = (ev) => {
     const row = { t: new Date().toISOString(), vault, agent: account.address, ...ev };
@@ -65,14 +75,14 @@ export function createAgent(opts) {
       stats.done++;
       return log({ kind, target, value, note, result: 'allowed (dry run, not sent)' });
     }
-    const hash = await wallet.writeContract({ address: vault, abi: vaultAbi, functionName: 'agentCall', args: [target, value, data], account, chain });
+    const hash = await wallet.writeContract({ address: vault, abi: vaultAbi, functionName: 'agentCall', args: [target, value, data], account, chain, ...(await fees()) });
     const rc = await pub.waitForTransactionReceipt({ hash });
     if (rc.status !== 'success') {
       stats.refused++;
       return log({ kind, target, value, note, result: 'reverted', hash });
     }
     stats.done++;
-    return log({ kind, target, value, note, result: 'done', hash });
+    return log({ kind, target, value, note, result: 'done', hash, ...(tip != null ? { tipGwei: String(opts.tipGwei) } : {}) });
   }
 
   return {
