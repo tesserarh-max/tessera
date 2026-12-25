@@ -15,8 +15,10 @@
 <style>
 .hero{position:relative;padding:88px 0 72px;text-align:center;overflow:hidden;border-bottom:1px solid var(--line)}
 .hero .mosaic{position:absolute;inset:-10px;grid-template-columns:repeat(var(--cols),1fr);opacity:.9;z-index:0;pointer-events:none}
-.hero .veil{position:absolute;inset:0;background:radial-gradient(ellipse 55% 60% at 50% 48%,rgba(18,17,16,.97) 35%,rgba(18,17,16,.55) 75%,rgba(18,17,16,.2));z-index:1}
+.hero .veil{pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse 55% 72% at 50% 50%,rgba(18,17,16,.95) 35%,rgba(18,17,16,.5) 75%,rgba(18,17,16,.12));z-index:1}
 .hero .wrap{position:relative;z-index:2}
+.hero .note{max-width:620px;margin-left:auto;margin-right:auto}
+@media(max-width:760px){.hero .veil{background:linear-gradient(rgba(18,17,16,.15),rgba(18,17,16,.84) 14%,rgba(18,17,16,.84) 88%,rgba(18,17,16,.15))}}
 .hero h1{max-width:900px;margin:0 auto 20px}
 .hero .lead{margin:0 auto}
 .hero .scan{margin:32px auto 10px}
@@ -237,6 +239,7 @@
 </div></section>
 
 <script src="site.js"></script>
+<script src="mosaic.js"></script>
 <script src="motion.js" defer></script>
 <script type="module" src="robot.js"></script>
 <script>
@@ -244,11 +247,7 @@
 const $=s=>document.querySelector(s);
 const C={idle:'#2a2622',dim:'#332d28',green:'#2fae86',red:'#d9774b',gold:'#e2b25a'};
 /* mosaic hero */
-const mo=$('#mosaic');let tiles=[];
-function build(){const w=mo.clientWidth,cols=Math.max(12,Math.round(w/44)),rows=Math.ceil(mo.clientHeight/(w/cols))+1;mo.style.setProperty('--cols',cols);
- mo.innerHTML='<i></i>'.repeat(cols*rows);tiles=[...mo.children];tiles.forEach(t=>{const r=Math.random();t.style.background=r<.06?C.gold:r<.1?C.red:r<.16?C.green:r<.5?C.dim:C.idle})}
-build();new ResizeObserver(()=>{clearTimeout(build.t);build.t=setTimeout(build,200)}).observe(mo);
-function paint(col,share){tiles.forEach((t,i)=>setTimeout(()=>{t.style.background=Math.random()<share?col:(Math.random()<.4?C.dim:C.idle)},Math.random()*900))}
+const wall=Mosaic($('#mosaic')),paint=(name,share)=>wall.paint(name,share);
 /* glyphs */
 const G={scan:'1001011001101001',vault:'1111100110011111',chain:'1100011000110001'};
 document.querySelectorAll('.glyph').forEach(g=>{g.innerHTML=[...G[g.dataset.g]].map(b=>`<i style="background:${b==='1'?(g.dataset.g==='scan'?C.green:g.dataset.g==='vault'?C.gold:C.red):'#2a2622'}"></i>`).join('')});
@@ -258,9 +257,9 @@ $('#scanForm').onsubmit=async e=>{e.preventDefault();const a=$('#addr').value.tr
  out.innerHTML='<div class="result">Reading Base…</div>';
  try{const [n,c,b]=await Promise.all([RH.call('eth_getTransactionCount',[a,'latest']),RH.call('eth_getCode',[a,'latest']),RH.call('eth_getBalance',[a,'latest'])]);
   const sent=parseInt(n,16),deleg=c.length===48&&c.toLowerCase().startsWith('0xef0100'),contract=c!=='0x'&&!deleg;
-  if(contract){paint(C.gold,.25);out.innerHTML='<div class="result">This is a contract. It has no private key to expose.</div>'}
-  else if(sent>0||deleg){paint(C.red,.45);out.innerHTML=`<div class="result bad"><b>Key exposed.</b> ${sent.toLocaleString('en')} transaction(s) sent, ${RH.eth(b)} ETH held. Your secp256k1 public key is on chain. <a href="vault.html">Move funds behind a post-quantum key →</a></div>`}
-  else{paint(C.green,.45);out.innerHTML=`<div class="result good"><b>Key hidden.</b> No transactions sent, ${RH.eth(b)} ETH held. Keep this address receive-only.</div>`}
+  if(contract){paint('gold',.25);out.innerHTML='<div class="result">This is a contract. It has no private key to expose.</div>'}
+  else if(sent>0||deleg){paint('red',.45);out.innerHTML=`<div class="result bad"><b>Key exposed.</b> ${sent.toLocaleString('en')} transaction(s) sent, ${RH.eth(b)} ETH held. Your secp256k1 public key is on chain. <a href="vault.html">Move funds behind a post-quantum key →</a></div>`}
+  else{paint('green',.45);out.innerHTML=`<div class="result good"><b>Key hidden.</b> No transactions sent, ${RH.eth(b)} ETH held. Keep this address receive-only.</div>`}
  }catch(err){out.innerHTML='<div class="result bad">Could not reach Base ('+RH.esc(err.message)+'). Try again shortly.</div>'}};
 /* policy table */
 const P=[['Call an allowed DEX router with 0.03 ETH','Target listed · within 0.05 ETH/day','ok'],['Second call the same day, 0.03 ETH','Over the daily cap','no'],['Send 1 ETH to 0x9f3…a12','Recipient not on your list','no'],['Pay 0.01 ETH to a listed recipient','Recipient listed · within cap','ok'],['Raise its own spend cap','Agents cannot change limits','no'],['Any action after lease expiry','Lease ended','no']];
