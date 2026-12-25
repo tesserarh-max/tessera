@@ -1,8 +1,7 @@
 // Tessera robot: a rendered 3D mascot for the AI-agent sections.
 // Two short silent clips: "idle" loops, "wave" plays once on hover, click, tap or Enter.
 // Clips load only when a [data-robot] element is near the screen. Without them, or with reduced motion, the still image stays.
-const clips = false; // set to true once brand/mascot-idle and brand/mascot-wave are in place
-const still = !clips || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const clip = (name, loop) => {
   const v = document.createElement('video');
