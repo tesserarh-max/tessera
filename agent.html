@@ -10,10 +10,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="style.css"></head><body><nav></nav>
 <main class="page"><div class="wrap">
-<main class="page"><div class="wrap">
+  <div class="grid g2" style="align-items:center"><div>
   <div class="eyebrow">AI Agent</div>
   <h1>An AI agent, on a leash</h1>
   <p class="lead">Let an AI manage money on Base without handing it the keys. The agent works through your Tessera vault, and the vault's Gate checks every action against your rules before anything moves.</p>
+  </div><div class="robot-stage" data-robot title="Click me"></div></div>
 
   <div class="grid g4" style="margin-top:28px">
     <div class="card"><h3>Lease</h3><p class="muted">The agent can act only until the date you set. Revoke it with one command.</p></div>
@@ -72,6 +73,7 @@ npx tessera-agent run    --vault 0xYourVault --goal "Pay each listed contributor
 </div></main>
 <script src="site.js"></script>
 <script src="motion.js" defer></script>
+<script type="module" src="robot.js"></script>
 <script>
 const ERR={'0x41dbb51e':['IsFrozen','the vault is frozen by the kill switch'],'0x07cac028':['NoLease','this agent has no lease'],'0x5f9b55ea':['LeaseExpired','the lease has expired'],'0x48cbf26d':['TargetNotAllowed','contract not on the allowlist'],'0x4ccc1eec':['RecipientNotAllowed','recipient not on the allowlist'],'0x342fa66d':['OverCap','over the daily ETH limit'],'0x99325a70':['OverTokenCap','over the daily token limit'],'0xa5fa8d2b':['CallFailed','the target rejected the call']};
 const isA=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
