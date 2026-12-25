@@ -1,20 +1,21 @@
 // Tessera robot: a rendered 3D mascot for the AI-agent sections.
 // Two short silent clips: "idle" loops, "wave" plays once on hover, click, tap or Enter.
 // Clips load only when a [data-robot] element is near the screen. Without them, or with reduced motion, the still image stays.
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clips = false; // set to true once brand/mascot-idle and brand/mascot-wave are in place
+const still = !clips || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const clip = (name, loop) => {
   const v = document.createElement('video');
   v.muted = true; v.defaultMuted = true; v.playsInline = true; v.loop = loop; v.preload = 'auto'; v.tabIndex = -1;
   v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.disablePictureInPicture = true;
   for (const [ext, type] of [['webm', 'video/webm; codecs="vp9"'], ['mp4', 'video/mp4']]) {
-    const s = document.createElement('source'); s.src = `brand/robot-${name}.${ext}`; s.type = type; v.appendChild(s);
+    const s = document.createElement('source'); s.src = `brand/mascot-${name}.${ext}`; s.type = type; v.appendChild(s);
   }
   return v;
 };
 
 for (const host of document.querySelectorAll('[data-robot]')) {
-  const img = new Image(960, 640); img.src = 'brand/robot.webp'; img.alt = 'The Tessera robot'; img.className = 'robot-poster'; host.appendChild(img);
+  const img = new Image(960, 640); img.src = 'brand/mascot.webp'; img.alt = 'The Tessera robot'; img.className = 'robot-poster'; host.appendChild(img);
   if (still) { host.removeAttribute('title'); host.style.cursor = 'default'; continue; }
   host.tabIndex = 0; host.setAttribute('role', 'button'); host.setAttribute('aria-label', 'Tessera robot: press to make it wave');
 
