@@ -16,11 +16,11 @@ jobs:
         working-directory: contracts
     env:
       ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
-      SENTINEL: '0x5ac83C50e67205C8539beeaE2c90Efa29D014daA'
-      FACTORY: '0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40'
+      SENTINEL: '0x5161094534D0fb14d726B4cDb00A261164635abb'
+      FACTORY: '0x8c1c6f8D0630A11E25dc1aD08330a1C203BF5ecA'
       REGISTRY: '0x3d0d66F7261263f3F1679DdfFba0C0383958CA54'
       SUBFACTORY: '0x89425Ac38383D18d6E64CcB98877C835DBaFFD93'
-      QUANTUM: '0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF'
+      QUANTUM: '0x75D3ad7C93f84a07E13Ae64df5197f7E99e23538'
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
@@ -32,7 +32,7 @@ jobs:
         run: |
           fail=0
           v() { forge verify-contract --chain 8453 --watch --etherscan-api-key "$ETHERSCAN_API_KEY" "$@" || fail=1; }
-          v "$SENTINEL" src/Sentinel.sol:Sentinel --constructor-args "$(cast abi-encode 'constructor(address[],uint96[],uint8[])' '[]' '[]' '[]')"
+          v "$SENTINEL" src/Sentinel.sol:Sentinel --constructor-args "$(cast abi-encode 'constructor(address[],uint96[],uint8[])' '[0x020f54a4F0Dd8df49e2C0Af4e865A0091f699757]' '[300000000000000]' '[1]')"
           v "$FACTORY" src/TesseraFactory.sol:TesseraFactory --constructor-args "$(cast abi-encode 'constructor(address)' "$SENTINEL")"
           v "$REGISTRY" src/IdentityRegistry.sol:IdentityRegistry
           v "$SUBFACTORY" src/SubVault.sol:SubVaultFactory

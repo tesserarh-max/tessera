@@ -2,14 +2,22 @@
   "base-mainnet": {
     "chainId": 8453,
     "rpc": "https://mainnet.base.org",
-    "Sentinel": "0x5ac83C50e67205C8539beeaE2c90Efa29D014daA",
-    "TesseraFactory": "0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40",
+    "Sentinel": "0x5161094534D0fb14d726B4cDb00A261164635abb",
+    "TesseraFactory": "0x8c1c6f8D0630A11E25dc1aD08330a1C203BF5ecA",
     "IdentityRegistry": "0x3d0d66F7261263f3F1679DdfFba0C0383958CA54",
     "SubVaultFactory": "0x89425Ac38383D18d6E64CcB98877C835DBaFFD93",
-    "QuantumCheck": "0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF",
-    "demoVault": "0xb7CDC98F5F83Be0a5c2F5DcE6e35fbcb26c2726B",
+    "QuantumCheck": "0x75D3ad7C93f84a07E13Ae64df5197f7E99e23538",
+    "demoVault": "0xc75C6F24E141f4d17E136b65fa6992644c6a8207",
     "explorer": "https://basescan.org",
-    "deployBlock": 74972890,
-    "deployBlockNote": "deployed 2026-12-25"
+    "deployBlock": 75022284,
+    "deployBlockNote": "deployed 2026-12-25",
+    "canary": "0x020f54a4F0Dd8df49e2C0Af4e865A0091f699757",
+    "canaryBaselineWei": "300000000000000",
+    "retired": {
+      "reason": "first Sentinel had no canary",
+      "Sentinel": "0x5ac83C50e67205C8539beeaE2c90Efa29D014daA",
+      "TesseraFactory": "0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40",
+      "QuantumCheck": "0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF"
+    }
   }
 }

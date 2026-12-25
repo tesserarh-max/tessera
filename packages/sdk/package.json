@@ -1,6 +1,6 @@
 {
   "name": "pqvault-sdk",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Tessera SDK: hash-based post-quantum owner keys and vault calls on Base",
   "type": "module",
   "main": "src/index.js",

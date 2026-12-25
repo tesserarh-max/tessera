@@ -4,7 +4,7 @@
 // Set factory after deploying contracts/ (see contracts/README.md). null keeps the Deploy button off.
 window.RH={chainId:8453,hex:'0x2105',rpc:'https://base-rpc.publicnode.com',walletRpc:'https://mainnet.base.org',explorer:'https://basescan.org',factory:null};
 // Base mainnet deployment (contracts/deployments.json). RH.app holds the contract addresses.
-RH.mainnet={chainId:RH.chainId,hex:RH.hex,rpc:RH.rpc,explorer:RH.explorer,name:'Base',factory:'0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40',sentinel:'0x5ac83C50e67205C8539beeaE2c90Efa29D014daA',registry:'0x3d0d66F7261263f3F1679DdfFba0C0383958CA54',subVaultFactory:'0x89425Ac38383D18d6E64CcB98877C835DBaFFD93',quantumCheck:'0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF',deployBlock:74972890,oldFactories:[]};
+RH.mainnet={chainId:RH.chainId,hex:RH.hex,rpc:RH.rpc,explorer:RH.explorer,name:'Base',factory:'0x8c1c6f8D0630A11E25dc1aD08330a1C203BF5ecA',sentinel:'0x5161094534D0fb14d726B4cDb00A261164635abb',registry:'0x3d0d66F7261263f3F1679DdfFba0C0383958CA54',subVaultFactory:'0x89425Ac38383D18d6E64CcB98877C835DBaFFD93',quantumCheck:'0x75D3ad7C93f84a07E13Ae64df5197f7E99e23538',deployBlock:75022284,oldFactories:[]};
 // One network: Base. RH.testnet points at the same deployment so older pages keep working.
 RH.testnet=RH.mainnet;RH.net='mainnet';
 RH.app=RH.mainnet;RH.app.chainLabel=RH.app.name+' (chain '+RH.app.chainId+')';

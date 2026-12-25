@@ -1,6 +1,6 @@
 {
   "name": "pqvault-watch",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Watch Base wallets and Tessera vaults; alert to Telegram, Discord, Slack, ntfy or any webhook",
   "type": "module",
   "bin": {

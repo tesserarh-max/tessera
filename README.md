@@ -39,7 +39,7 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 | 🔎 | **[Scanner](https://tesseravault.xyz/scanner.html)** | Paste any address: see in seconds if its key is hidden, exposed or protected. Free, no wallet needed. |
 | 🔐 | **[Vault](https://tesseravault.xyz/vault.html)** | Two keys for every owner command. Key rotation, guardian recovery, no admin, no upgrade path. |
 | 🤖 | **[Agent Gate](https://tesseravault.xyz/manage.html)** | AI agents with leases that expire, daily caps per token, and only the recipients and contracts you approve. |
-| 🐤 | **[Sentinel](https://tesseravault.xyz/monitor.html)** | Funded canaries watched around the clock. If one moves, vaults can freeze before funds are touched. |
+| 🐤 | **[Sentinel](https://tesseravault.xyz/monitor.html)** | A funded canary, checked hourly. If it moves, vaults can freeze before funds are touched. |
 
 <p align="center">
   <img src="brand/kit/screen-scanner.png" width="49%" alt="Scanner">
@@ -90,15 +90,15 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 
 ## Base mainnet (live)
 
-Chain 8453, RPC `https://mainnet.base.org`, explorer https://basescan.org. Deployed December 25, 2026, after every feature passed on testnet. AI agent demo vault: [`0xb7CDC98F5F83Be0a5c2F5DcE6e35fbcb26c2726B`](https://basescan.org/address/0xb7CDC98F5F83Be0a5c2F5DcE6e35fbcb26c2726B).
+Chain 8453, RPC `https://mainnet.base.org`, explorer https://basescan.org. Deployed December 25, 2026, after every feature passed on testnet. AI agent demo vault: [`0xc75C6F24E141f4d17E136b65fa6992644c6a8207`](https://basescan.org/address/0xc75C6F24E141f4d17E136b65fa6992644c6a8207).
 
 | Contract | Address |
 |---|---|
-| TesseraFactory | [`0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40`](https://basescan.org/address/0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40) |
-| Sentinel | [`0x5ac83C50e67205C8539beeaE2c90Efa29D014daA`](https://basescan.org/address/0x5ac83C50e67205C8539beeaE2c90Efa29D014daA) |
+| TesseraFactory | [`0x8c1c6f8D0630A11E25dc1aD08330a1C203BF5ecA`](https://basescan.org/address/0x8c1c6f8D0630A11E25dc1aD08330a1C203BF5ecA) |
+| Sentinel | [`0x5161094534D0fb14d726B4cDb00A261164635abb`](https://basescan.org/address/0x5161094534D0fb14d726B4cDb00A261164635abb) |
 | IdentityRegistry | [`0x3d0d66F7261263f3F1679DdfFba0C0383958CA54`](https://basescan.org/address/0x3d0d66F7261263f3F1679DdfFba0C0383958CA54) |
 | SubVaultFactory | [`0x89425Ac38383D18d6E64CcB98877C835DBaFFD93`](https://basescan.org/address/0x89425Ac38383D18d6E64CcB98877C835DBaFFD93) |
-| QuantumCheck | [`0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF`](https://basescan.org/address/0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF) |
+| QuantumCheck | [`0x75D3ad7C93f84a07E13Ae64df5197f7E99e23538`](https://basescan.org/address/0x75D3ad7C93f84a07E13Ae64df5197f7E99e23538) |
 
 ## AI agent on a leash
 

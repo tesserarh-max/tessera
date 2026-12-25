@@ -1,6 +1,6 @@
 {
   "name": "tessera-agent",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "An AI agent that works through a Tessera vault on a leash: every action is checked by the vault's Gate before it is sent, and every refusal is logged",
   "type": "module",
   "bin": {
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
-    "pqvault-sdk": "^0.6.0",
+    "pqvault-sdk": "^0.6.1",
     "viem": "2.31.0"
   },
   "repository": {

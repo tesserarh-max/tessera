@@ -84,7 +84,7 @@ const wei=e=>{const [a,b='']=String(e).trim().split('.');return BigInt(a||'0')*1
 const v=id=>document.getElementById(id).value.trim();
 const q=new URLSearchParams(location.search);['vault','agent'].forEach((k,i)=>{if(q.get(k)){document.getElementById(['tv','ta'][i]).value=q.get(k);document.getElementById(['cv','ca'][i]).value=q.get(k)}});
 
-const DEMO={mainnet:{v:'0xb7CDC98F5F83Be0a5c2F5DcE6e35fbcb26c2726B',a:'0xa6d7480Eb72eb2d2d4C312c08496fA9c46e52691',r:'0x56DFcf1489345d6e9c8C96630Fe55fEd36D3579B',m:'0.00001'}};DEMO.testnet=DEMO.mainnet;
+const DEMO={mainnet:{v:'0xc75C6F24E141f4d17E136b65fa6992644c6a8207',a:'0x774143df835608874B9781Df0260C675Da23AA0E',r:'0x56DFcf1489345d6e9c8C96630Fe55fEd36D3579B',m:'0.00001'}};DEMO.testnet=DEMO.mainnet;
 document.getElementById('demoBtn').onclick=()=>{const d=DEMO[RH.net];[['tv',d.v],['ta',d.a],['tr',d.r],['tm',d.m],['cv',d.v],['ca',d.a]].forEach(([i,x])=>document.getElementById(i).value=x);document.getElementById('tOut').textContent='Demo vault loaded. Try it, then change "Pay to" or the amount to see the leash refuse.'};
 document.getElementById('tBtn').onclick=async()=>{
   const o=document.getElementById('tOut');const vault=v('tv'),agent=v('ta'),to=v('tr');

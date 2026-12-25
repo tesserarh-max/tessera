@@ -3,8 +3,8 @@ export const NETS = {
   mainnet: { chainId: 8453, rpc: 'https://mainnet.base.org', explorer: 'https://basescan.org' },
 };
 export const MAINNET = {
-  factories: ['0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40'],
-  sentinel: '0x5ac83C50e67205C8539beeaE2c90Efa29D014daA',
+  factories: ['0x8c1c6f8D0630A11E25dc1aD08330a1C203BF5ecA'],
+  sentinel: '0x5161094534D0fb14d726B4cDb00A261164635abb',
 };
 export const TESTNET = MAINNET;
 NETS.testnet = NETS.mainnet;
