@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault app — Tessera</title>
+<meta name="claude:search" content="Tessera Vault app is a six-step wizard to build a post-quantum locked modular vault for AI agents on Base: root key, 24-word backup phrase, guardians, modules and limits, agent lease, and review with an MCP config.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault on Base.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Vault app</div>
+  <h1>Build a vault</h1>
+  <p class="lead">Six steps: choose your keys, write your agent policy, and get a config ready to deploy on Base. Already have one? <a href="manage.html">Manage a vault</a>.</p>
+  <div class="steps" id="steps"></div>
+  <div class="grid g2 vgrid" style="align-items:start">
+    <div class="card" id="pane"></div>
+    <div class="card" style="position:sticky;top:84px">
+      <h3>Your vault</h3>
+      <dl class="kv" id="sum" style="margin-top:12px"></dl>
+      <p class="note">The Gate checks every agent action against these limits and refuses the rest.</p>
+    </div>
+  </div>
+  <div class="cta"><button class="btn ghost" id="back">Back</button><button class="btn" id="next">Continue</button></div>
+</div></main>
+<script src="site.js"></script>
+<script type="module">
+const NET=RH.app;
+import {generateMnemonic,mnemonicToSeedSync} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/+esm';
+import {wordlist} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/wordlists/english.js/+esm';
+import {keygen} from './hashsig.js';
+import {encodeFunctionData,encodeAbiParameters,keccak256,encodePacked,decodeEventLog,createPublicClient,http,parseEther} from 'https://cdn.jsdelivr.net/npm/viem@2.31.0/+esm';
+const $=id=>document.getElementById(id);
+const S={step:0,scheme:'HASHSIG',agentAddr:'',vault:null,phrase:null,pqPub:null,guardians:[],threshold:1,delay:7,mods:new Set(['Spend cap','Recipient list','Sentinel follow']),capEth:0.05,agent:'Research agent',days:30,recipients:[]};
+const STEPS=['Root key','Backup phrase','Guardians','Protections','Agent','Review'];
+const LIVE={'Spend cap':'Daily ETH limit per agent, enforced by the Gate','Recipient list':'Agents may pay only addresses you list','Target list':'Agents may call only contracts you list. Tokens need their own daily cap, set on Manage; a listed contract is fully trusted','Sentinel follow':'Anyone can freeze the vault if a copper canary is drained'};
+const PLANNED={Trade:['Swaps','Launch curves','Wrap ETH'],Earn:['Lend','Yield vaults','Fixed yield','Liquidity','Borrow'],Automate:['DCA','Scheduled tasks','Rebalance','Auto-compound','Recurring transfers'],Move:['Bridges','x402 payments'],Protect:['Price breaker','Timelock','Gas tank','Exit tank','Owner pause']};
+const opt=(name,val,cur,title,desc,tag='')=>`<label class="opt"><input type="radio" name="${name}" value="${val}" ${cur===val?'checked':''}><b>${title}</b> ${tag}<small>${desc}</small></label>`;
+const views=[
+()=>`<h3>Owner keys</h3><p class="muted">Owner keys control settings and withdrawals. They stay with you; agents get a separate leased key.</p>
+ <div class="result" style="margin:14px 0">Wallet: <b>${RH.account?RH.short(RH.account):'not connected'}</b> ${RH.account?'':'<button class="btn sm" id="cw" style="margin-left:8px">Connect wallet</button>'}</div>
+ <h4>Post-quantum key</h4>
+ <div class="opt" style="cursor:default"><b>HashSig</b> <span class="tag">On chain today</span><small>Winternitz one-time keys under a Merkle tree, keccak256 only. 1,024 owner commands per key; rotate to a fresh key any time.</small></div>
+ <div class="opt" style="cursor:default;opacity:.6"><b>SLH-DSA or both</b> <span class="tag">Planned</span><small>Stateless option for later contract versions.</small></div>
+ <p class="note">You can rotate to a fresh post-quantum key later with one owner command on the <a href="manage.html">Manage</a> page. Funds stay put.</p>`,
+()=>`<h3>Backup phrase</h3><p class="muted">Your post-quantum key is derived from these 24 words. They exist only in this tab.</p>
+ ${S.phrase?`<div class="words" style="margin:16px 0">${S.phrase.split(' ').map((w,i)=>`<span><b>${i+1}</b>${w}</span>`).join('')}</div><p class="muted">Post-quantum root: <span class="mono" style="word-break:break-all">${S.pqPub}</span></p>`:'<button class="btn" id="mk" style="margin:16px 0">Make my 24 words</button>'}
+ <p class="warn">Copy them on paper in order. Together with your wallet they control the vault.</p>`,
+()=>`<h3>Guardians (optional)</h3><p class="muted">If you lose your wallet or your 24 words, enough guardians together can move the vault to new owner keys. A waiting period follows, and during it you can cancel with your current keys. Guardians never touch funds directly. Up to 10.</p>
+ <label class="field"><span>Guardian address (a person or wallet you trust, not your own)</span><input id="g" placeholder="0x…"></label><button class="btn ghost sm" id="addG">Add guardian</button>
+ <ul>${S.guardians.map((g,i)=>`<li class="mono">${g} <button class="btn ghost sm" data-rg="${i}">Remove</button></li>`).join('')||'<li class="muted">No guardians: recovery is off</li>'}</ul>
+ <div class="grid g2"><label class="field"><span>Approvals needed</span><input type="number" id="threshold" min="1" max="${Math.max(1,S.guardians.length)}" value="${S.threshold}"></label>
+ <label class="field"><span>Waiting period (days, at least 1)</span><input type="number" id="delay" min="1" value="${S.delay}"></label></div>
+ <p class="note">Stored in the vault contract and enforced on chain.</p>`,
+()=>`<h3>Protections</h3><p class="muted">These run in the vault contract today. Change them later with owner commands.</p>
+ ${Object.entries(LIVE).map(([m,d])=>`<label class="opt"><input type="checkbox" data-m="${m}" ${S.mods.has(m)?'checked':''}${m==='Spend cap'?' disabled':''}><b>${m}</b> <span class="tag">On chain</span><small>${d}</small></label>`).join('')}
+ <label class="field" style="margin-top:12px"><span>Agent spend cap per day (ETH)</span><input type="number" step="0.001" id="capEth" value="${S.capEth}"></label>
+ <h4 style="margin-top:22px">Planned modules</h4><p class="muted">Coming next. Shown so you can see what is on the way.</p>
+ ${Object.entries(PLANNED).map(([c,l])=>`<div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;opacity:.55"><b style="width:90px">${c}</b>${l.map(m=>`<span class="tag">${m}</span>`).join('')}</div>`).join('')}`,
+()=>`<h3>Agent lease</h3><p class="muted">The agent gets its own key with an end date and the daily cap from the last step. Renew it to keep the agent running.</p>
+ <label class="field"><span>Agent wallet address (its own key, never yours)</span><input id="aa" placeholder="0x…" value="${RH.esc(S.agentAddr)}"></label>
+ <label class="field"><span>Agent name</span><input id="an" value="${RH.esc(S.agent)}"></label>
+ <label class="field"><span>Lease length (days)</span><input type="number" id="days" value="${S.days}"></label>
+ ${S.mods.has('Recipient list')?`<label class="field"><span>Addresses the agent may pay (one per line, optional)</span><textarea id="rc" placeholder="0x…">${RH.esc(S.recipients.join('\n'))}</textarea></label>`:''}`,
+()=>{const cfg=config();return `<h3>Review</h3><p class="muted">Everything you chose, as one config.</p><pre class="hex" style="max-height:260px">${RH.esc(JSON.stringify(cfg,null,2))}</pre>
+ <h4 style="margin-top:16px">MCP config for your agent</h4><pre class="hex">${RH.esc(JSON.stringify({tessera:{command:'npx',args:['-y','pqvault-mcp'],env:{TESSERA_VAULT:'(after deploy)',TESSERA_CHAIN:String(NET.chainId),TESSERA_RPC:NET.rpc,TESSERA_AGENT_KEY_FILE:'~/.tessera-agent.key'}}},null,2))}</pre>
+ <div class="cta"><button class="btn ghost sm" id="cp">Copy config</button><button class="btn sm" id="dep" ${NET.factory?"":"disabled"}>Deploy vault</button></div>
+ <p class="note">Deploying asks your wallet to confirm ${txCount()} transaction${txCount()>1?"s":""}: create the vault${/^0x[0-9a-fA-F]{40}$/.test(S.agentAddr)?", set the agent lease":""}${S.mods.has("Recipient list")&&S.recipients.length?", allow recipients":""}${S.guardians.length?", set guardians":""}. Each owner step is signed with one of your one-time post-quantum keys.</p>
+ <div id="dlog" class="hex" style="margin-top:12px;max-height:220px">${NET.factory?"Ready. Deploys to "+NET.chainLabel+". Your wallet needs ETH on this network for gas"+(NET.faucet?": "+NET.faucet:"."):"The Tessera factory address is not set for this network yet (site.js → RH.factory). Contracts are written and tested; they deploy with one command."}</div>`}];
+async function deploy(){const log=m=>{$('dlog').textContent+='\n'+m};$('dlog').textContent='';
+ try{if(!S.keys)throw new Error('Make your 24 words first (step 2)');const from=await RH.connect(NET);if(!from)return;
+  const eth=RH.provider(),pub=createPublicClient({transport:http(NET.rpc)});
+  const rcpts=S.mods.has('Recipient list')?S.recipients.filter(r=>/^0x[0-9a-fA-F]{40}$/.test(r)):[];
+  const total=txCount();let k=0;log('This needs '+total+' wallet confirmation'+(total>1?'s':'')+'. Approve each one when your wallet asks.');
+  const send=async(to,data,value='0x0')=>{log('Transaction '+(++k)+' of '+total+': confirm in your wallet…');const h=await eth.request({method:'eth_sendTransaction',params:[{from,to,data,value}]});log('tx '+h);return pub.waitForTransactionReceipt({hash:h})};
+  log('Creating vault…');
+  const salt=keccak256(encodePacked(['string','uint256'],['tessera',BigInt(Date.now())]));
+  const rc=await send(NET.factory,encodeFunctionData({abi:FACTORY,functionName:'create',args:[S.pqPub,S.mods.has('Sentinel follow')?1:0,salt]}));
+  const ev=rc.logs.map(l=>{try{return decodeEventLog({abi:FACTORY,...l})}catch{return null}}).find(e=>e?.eventName==='VaultCreated');
+  S.vault=ev.args.vault;log('Vault '+S.vault);try{const l=JSON.parse(localStorage.getItem('tessera-vaults')||'[]');localStorage.setItem('tessera-vaults',JSON.stringify([S.vault,...l.filter(x=>x!==S.vault)].slice(0,10)))}catch{}
+  const cmd=async(op,types,vals)=>{const args=types.length?encodeAbiParameters(types.map(t=>({type:t})),vals):'0x';
+   const [nonce,leaf]=await Promise.all(['nonce','nextLeaf'].map(f=>pub.readContract({address:S.vault,abi:VAULT,functionName:f})));
+   const d=keccak256(encodePacked(['string','uint256','address','uint256','uint32','uint8','bytes32'],['TESSERA-PQ-v1',BigInt(NET.chainId),S.vault,nonce,leaf,op,keccak256(args)]));
+   const sig=S.keys.sign(d,Number(leaf));log('Owner command '+op+' signed with one-time key #'+leaf);
+   await send(S.vault,encodeFunctionData({abi:VAULT,functionName:'command',args:[op,args,sig]}))};
+  if(/^0x[0-9a-fA-F]{40}$/.test(S.agentAddr)){
+   await cmd(1,['address','uint64','uint128'],[S.agentAddr,BigInt(Math.floor(Date.now()/1000)+S.days*86400),parseEther(String(S.capEth))]);
+   log('Lease set for '+S.agentAddr+' ('+S.days+' days, '+S.capEth+' ETH per day)');
+  }else log('No agent address given: add a lease later on the Manage page.');
+  for(const r of rcpts){await cmd(4,['address','bool'],[r,true]);log('Recipient allowed: '+r)}
+  if(S.guardians.length){await cmd(8,['address[]','uint8','uint32'],[S.guardians,S.threshold,S.delay*86400]);log('Guardians set: '+S.threshold+' of '+S.guardians.length+', waiting period '+S.delay+' days')}
+  log('Done. Send ETH to '+S.vault+' to fund it.');log('Manage it: '+location.href.replace(/vault\.html.*/,'manage.html?v='+S.vault));
+ }catch(e){log('Stopped: '+(e.shortMessage||e.message))}}
+const FACTORY=[{type:'function',name:'create',stateMutability:'nonpayable',inputs:[{name:'pqRoot',type:'bytes32'},{name:'followLevel',type:'uint8'},{name:'salt',type:'bytes32'}],outputs:[{type:'address'}]},{type:'event',name:'VaultCreated',inputs:[{name:'vault',type:'address',indexed:true},{name:'owner',type:'address',indexed:true},{name:'pqRoot',type:'bytes32',indexed:false},{name:'followLevel',type:'uint8',indexed:false}]}];
+const VAULT=[{type:'function',name:'nonce',stateMutability:'view',inputs:[],outputs:[{type:'uint256'}]},{type:'function',name:'nextLeaf',stateMutability:'view',inputs:[],outputs:[{type:'uint32'}]},{type:'function',name:'command',stateMutability:'nonpayable',inputs:[{name:'op',type:'uint8'},{name:'args',type:'bytes'},{name:'sig',type:'tuple',components:[{name:'leaf',type:'uint32'},{name:'ots',type:'bytes32[67]'},{name:'path',type:'bytes32[10]'}]}],outputs:[{type:'bytes'}]}];
+function txCount(){return 1+(/^0x[0-9a-fA-F]{40}$/.test(S.agentAddr)?1:0)+(S.mods.has('Recipient list')?S.recipients.filter(r=>/^0x[0-9a-fA-F]{40}$/.test(r)).length:0)+(S.guardians.length?1:0)}
+function config(){return {chainId:NET.chainId,factory:NET.factory,root:{wallet:RH.account,pq:{scheme:S.scheme,root:S.pqPub}},guardians:{list:S.guardians,threshold:S.guardians.length?S.threshold:0,delayDays:S.guardians.length?S.delay:0},protections:[...S.mods],agent:{name:S.agent,address:S.agentAddr||null,leaseDays:S.days,capEthPerDay:S.capEth,recipients:S.mods.has('Recipient list')?S.recipients:[]}}}
+function sum(){$('sum').innerHTML=`<dt>Wallet</dt><dd>${RH.account?RH.short(RH.account):'—'}</dd><dt>PQ lock</dt><dd>HashSig ${S.pqPub?'✓':''}</dd><dt>Guardians</dt><dd>${S.guardians.length?S.threshold+' of '+S.guardians.length+', '+S.delay+'d':'off'}</dd><dt>Protections</dt><dd>${S.mods.size}</dd><dt>Spend cap</dt><dd>${S.capEth} ETH/day</dd><dt>Agent</dt><dd>${RH.esc(S.agent)} · ${S.days}d</dd>`}
+function render(){$('steps').innerHTML=STEPS.map((n,i)=>`<button class="${i===S.step?'on':i<S.step?'done':''}" data-i="${i}">${i+1}. ${n}</button>`).join('');
+ $('pane').innerHTML=views[S.step]();$('back').disabled=!S.step;$('next').textContent=S.step===5?'Start over':'Continue';sum();bind()}
+function bind(){
+ document.querySelectorAll('#steps button').forEach(b=>b.onclick=()=>{S.step=+b.dataset.i;render()});
+ document.querySelectorAll('[name=sch]').forEach(r=>r.onchange=()=>{S.scheme=r.value;sum()});
+ $('cw')&&($('cw').onclick=()=>RH.connect().then(render));
+ $('mk')&&($('mk').onclick=async()=>{$('mk').textContent='Building 1,024 one-time keys (10–20 s)…';await new Promise(r=>setTimeout(r,30));S.phrase=generateMnemonic(wordlist,256);const seed=mnemonicToSeedSync(S.phrase).slice(0,32);S.keys=keygen(seed);S.pqPub=S.keys.root;render()});
+ $('addG')&&($('addG').onclick=()=>{const g=$('g').value.trim();if(!/^0x[0-9a-fA-F]{40}$/.test(g))return RH.toast('Not a valid address');if(S.guardians.some(x=>x.toLowerCase()===g.toLowerCase()))return RH.toast('Already added');if(RH.account&&g.toLowerCase()===RH.account.toLowerCase())return RH.toast('A guardian cannot be your own wallet');if(S.guardians.length>=10)return RH.toast('Up to 10 guardians');S.guardians.push(g);render()});
+ document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{S.guardians.splice(+b.dataset.rg,1);S.threshold=Math.min(S.threshold,Math.max(1,S.guardians.length));render()});
+ $('delay')&&($('delay').onchange=e=>{S.delay=Math.max(1,+e.target.value||1);render()});
+ $('threshold')&&($('threshold').onchange=e=>{S.threshold=Math.min(Math.max(1,+e.target.value||1),Math.max(1,S.guardians.length));render()});
+ $('capEth')&&($('capEth').oninput=e=>{S.capEth=+e.target.value;sum()});
+ $('rc')&&($('rc').oninput=e=>{S.recipients=e.target.value.split(/\s+/).filter(Boolean)});
+ document.querySelectorAll('[data-m]').forEach(c=>c.onchange=()=>{c.checked?S.mods.add(c.dataset.m):S.mods.delete(c.dataset.m);sum()});
+ ['days'].forEach(k=>$(k)&&($(k).oninput=e=>{S[k]=+e.target.value;sum()}));
+ $('an')&&($('an').oninput=e=>{S.agent=e.target.value;sum()});
+ $('aa')&&($('aa').oninput=e=>{S.agentAddr=e.target.value.trim()});
+ $('dep')&&($('dep').onclick=deploy);
+ $('cp')&&($('cp').onclick=()=>navigator.clipboard.writeText(JSON.stringify(config(),null,2)).then(()=>RH.toast('Copied'),()=>RH.toast('Copy refused')));
+}
+$('back').onclick=()=>{S.step=Math.max(0,S.step-1);render()};
+$('next').onclick=()=>{if(S.step===1&&!S.phrase)return RH.toast('Make your 24 words first');S.step=S.step===5?0:S.step+1;render();scrollTo({top:0})};
+document.addEventListener('wallet',render);render();
+</script></body></html>

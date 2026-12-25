@@ -1,0 +1,132 @@
+'forge clean' running (wd: contracts)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: contracts)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{gas: 10_000,value: amount}() (src/TesseraVault.sol#174)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177):
+	External calls:
+	- (ok,None) = msg.sender.call{gas: 10_000,value: amount}() (src/TesseraVault.sol#174)
+	State variables written after the call(s):
+	- gasTankSpentToday -= uint128(amount) (src/TesseraVault.sol#176)
+	TesseraVault.gasTankSpentToday (src/TesseraVault.sol#67) can be used in cross function reentrancies:
+	- TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177)
+	- TesseraVault.gasTankSpentToday (src/TesseraVault.sol#67)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: incorrect-equality
+TesseraVault._approve(uint32) (src/TesseraVault.sol#227-236) uses a dangerous strict equality:
+	- recovery.readyAt == 0 && recovery.approvals >= guardianThreshold (src/TesseraVault.sol#232)
+TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177) uses a dangerous strict equality:
+	- amount == 0 (src/TesseraVault.sol#172)
+TesseraVault.executeRecovery() (src/TesseraVault.sol#239-251) uses a dangerous strict equality:
+	- r.readyAt == 0 || block.timestamp < r.readyAt (src/TesseraVault.sol#242)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-strict-equalities
+INFO:Detectors:
+Detector: uninitialized-local
+HashSig.recoverRoot(bytes32,HashSig.Sig).ends (src/HashSig.sol#41) is a local variable never initialized
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#uninitialized-local-variables
+INFO:Detectors:
+Detector: missing-zero-check
+SubVault.constructor(address).parent_ (src/SubVault.sol#24) lacks a zero-check on :
+		- parent = parent_ (src/SubVault.sol#25)
+SubVault.execute(address,uint256,bytes).target (src/SubVault.sol#50) lacks a zero-check on :
+		- (ok,ret) = target.call{value: value}(data) (src/SubVault.sol#52)
+TesseraVault.constructor(address,bytes32,Sentinel,uint8).owner_ (src/TesseraVault.sol#92) lacks a zero-check on :
+		- owner = owner_ (src/TesseraVault.sol#93)
+TesseraVault.command(TesseraVault.Op,bytes,HashSig.Sig).target (src/TesseraVault.sol#123) lacks a zero-check on :
+		- (ok,ret) = target.call{value: value}(data) (src/TesseraVault.sol#125)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177):
+	External calls:
+	- (ok,None) = msg.sender.call{gas: 10_000,value: amount}() (src/TesseraVault.sol#174)
+	Event emitted after the call(s):
+	- GasRefunded(msg.sender,amount) (src/TesseraVault.sol#175)
+Reentrancy in Gate.agentCall(address,uint256,bytes) (src/Gate.sol#44-75):
+	External calls:
+	- (ok,ret) = target.call{value: value}(data) (src/Gate.sol#72)
+	Event emitted after the call(s):
+	- AgentCall(msg.sender,target,value,sel) (src/Gate.sol#74)
+Reentrancy in TesseraVault.command(TesseraVault.Op,bytes,HashSig.Sig) (src/TesseraVault.sol#113-156):
+	External calls:
+	- (ok,ret) = target.call{value: value}(data) (src/TesseraVault.sol#125)
+	- _refundGas(gasStart) (src/TesseraVault.sol#155)
+		- (ok,None) = msg.sender.call{gas: 10_000,value: amount}() (src/TesseraVault.sol#174)
+	Event emitted after the call(s):
+	- GasRefunded(msg.sender,amount) (src/TesseraVault.sol#175)
+		- _refundGas(gasStart) (src/TesseraVault.sol#155)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: return-bomb
+TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177) tries to limit the gas of an external call that controls implicit decoding
+	(ok,None) = msg.sender.call{gas: 10_000,value: amount}() (src/TesseraVault.sol#174)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#return-bomb
+INFO:Detectors:
+Detector: timestamp
+Gate.agentCall(address,uint256,bytes) (src/Gate.sol#44-75) uses timestamp for comparisons
+	Dangerous comparisons:
+	- block.timestamp >= l.expiry (src/Gate.sol#48)
+	- l.day != today (src/Gate.sol#64)
+IdentityRegistry.hasIdentity(address) (src/IdentityRegistry.sol#41-43) uses timestamp for comparisons
+	Dangerous comparisons:
+	- identityOf[wallet].keyHash != bytes32(0) (src/IdentityRegistry.sol#42)
+TesseraVault.command(TesseraVault.Op,bytes,HashSig.Sig) (src/TesseraVault.sol#113-156) uses timestamp for comparisons
+	Dangerous comparisons:
+	- msg.sender != owner (src/TesseraVault.sol#115)
+TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177) uses timestamp for comparisons
+	Dangerous comparisons:
+	- gasTankDay != today (src/TesseraVault.sol#163)
+TesseraVault._setGuardians(address[],uint8,uint32) (src/TesseraVault.sol#185-199) uses timestamp for comparisons
+	Dangerous comparisons:
+	- g[i_scope_0] == address(0) || g[i_scope_0] == owner || isGuardian[g[i_scope_0]] (src/TesseraVault.sol#191)
+	- recovery.newOwner != address(0) (src/TesseraVault.sol#197)
+TesseraVault._cancelRecovery() (src/TesseraVault.sol#201-208) uses timestamp for comparisons
+	Dangerous comparisons:
+	- recovery.newOwner == address(0) (src/TesseraVault.sol#202)
+TesseraVault.proposeRecovery(address,bytes32) (src/TesseraVault.sol#211-219) uses timestamp for comparisons
+	Dangerous comparisons:
+	- recovery.newOwner != address(0) (src/TesseraVault.sol#214)
+TesseraVault.approveRecovery(uint32) (src/TesseraVault.sol#221-225) uses timestamp for comparisons
+	Dangerous comparisons:
+	- recovery.newOwner == address(0) || recovery.round != round (src/TesseraVault.sol#223)
+TesseraVault._approve(uint32) (src/TesseraVault.sol#227-236) uses timestamp for comparisons
+	Dangerous comparisons:
+	- recovery.readyAt == 0 && recovery.approvals >= guardianThreshold (src/TesseraVault.sol#232)
+TesseraVault.executeRecovery() (src/TesseraVault.sol#239-251) uses timestamp for comparisons
+	Dangerous comparisons:
+	- r.newOwner == address(0) (src/TesseraVault.sol#241)
+	- r.readyAt == 0 || block.timestamp < r.readyAt (src/TesseraVault.sol#242)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: cyclomatic-complexity
+Gate.agentCall(address,uint256,bytes) (src/Gate.sol#44-75) has a high cyclomatic complexity (14).
+TesseraVault.command(TesseraVault.Op,bytes,HashSig.Sig) (src/TesseraVault.sol#113-156) has a high cyclomatic complexity (16).
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cyclomatic-complexity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in Gate.agentCall(address,uint256,bytes) (src/Gate.sol#44-75):
+	- (ok,ret) = target.call{value: value}(data) (src/Gate.sol#72)
+Low level call in SubVault.execute(address,uint256,bytes) (src/SubVault.sol#50-54):
+	- (ok,ret) = target.call{value: value}(data) (src/SubVault.sol#52)
+Low level call in TesseraVault.command(TesseraVault.Op,bytes,HashSig.Sig) (src/TesseraVault.sol#113-156):
+	- (ok,ret) = target.call{value: value}(data) (src/TesseraVault.sol#125)
+Low level call in TesseraVault._refundGas(uint256) (src/TesseraVault.sol#160-177):
+	- (ok,None) = msg.sender.call{gas: 10_000,value: amount}() (src/TesseraVault.sol#174)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: too-many-digits
+TesseraFactory.predict(address,bytes32,uint8,bytes32) (src/TesseraFactory.sol#26-38) uses literals with too many digits:
+	- h = keccak256(bytes)(abi.encodePacked(bytes1(0xff),address(this),keccak256(bytes)(abi.encode(owner,salt)),keccak256(bytes)(abi.encodePacked(type()(TesseraVault).creationCode,abi.encode(owner,pqRoot,sentinel,followLevel))))) (src/TesseraFactory.sol#27-36)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#too-many-digits
+INFO:Detectors:
+Detector: cache-array-length
+Loop condition i < _guardians.length (src/TesseraVault.sol#188) should use cached array length instead of referencing `length` member of the storage array.
+ Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cache-array-length
+INFO:Slither:. analyzed (14 contracts with 102 detectors), 32 result(s) found

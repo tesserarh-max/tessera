@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanner — Tessera</title>
+<meta name="claude:search" content="Tessera Scanner checks whether a Base address has exposed its public key, by reading its nonce, code and balance over RPC. Batch scan up to 20 addresses and keep a watchlist.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault on Base.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Scanner</div>
+  <h1>Is your key still sealed?</h1>
+  <p class="lead">Checks any Base address live: sealed, revealed, delegated or contract, and how much is at stake.</p>
+
+  <div class="grid g2" style="margin-top:28px;align-items:start">
+    <div class="card">
+      <h3>Single address</h3>
+      <form id="one"><label class="field"><span>Base address</span><input id="a1" placeholder="0x…" spellcheck="false" autocomplete="off"></label>
+      <button class="btn">Scan wallet</button> <button type="button" class="btn ghost" id="mine">Use my wallet</button></form>
+      <div id="r1" style="margin-top:18px"></div>
+    </div>
+    <div class="card">
+      <h3>Four states</h3>
+      <div class="grid g2" style="margin-top:12px;gap:14px">
+        <div><span class="pill good">Sealed</span><p class="muted">Never signed here. The chain only knows a hash of the key.</p></div>
+        <div><span class="pill bad">Revealed</span><p class="muted">Sent at least one transaction. The key can be read from its signature.</p></div>
+        <div><span class="pill bad">Delegated</span><p class="muted">Carries an EIP-7702 pointer. Setting it needed a signature, so the key is out.</p></div>
+        <div><span class="pill neu">Contract</span><p class="muted">Code, not a key. Its safety is whoever controls it.</p></div>
+      </div>
+      <p class="note">Risk adds the balance at stake: a revealed address holding more than 1 ETH is marked <b>high</b>. This view covers Base only; signatures made elsewhere can reveal the same key.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Batch scan</h3>
+    <p class="muted">Paste up to 20 addresses. Save them to a watchlist to see what changed next time.</p>
+    <label class="field"><textarea id="batch" placeholder="0x…&#10;0x…"></textarea></label>
+    <div class="cta" style="margin-top:0"><button class="btn" id="runB">Scan all</button><button class="btn ghost" id="watchAdd">Save to watchlist</button><button class="btn ghost" id="watchRun">Check watchlist</button><button class="btn ghost" id="csv">Copy CSV</button></div>
+    <div class="scroll" style="margin-top:18px"><table id="bt"><thead><tr><th>Address</th><th>Type</th><th>State</th><th>Risk</th><th>Txs sent</th><th>ETH</th><th>Change</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  </div></main>
+<script src="site.js"></script>
+<script>
+{
+const isAddr=a=>/^0x[0-9a-fA-F]{40}$/.test(a);
+async function scan(a){
+  const [cid,bn,nonce,bal,code]=await Promise.all([RH.call('eth_chainId'),RH.call('eth_blockNumber'),RH.call('eth_getTransactionCount',[a,'latest']),RH.call('eth_getBalance',[a,'latest']),RH.call('eth_getCode',[a,'latest'])]);
+  if(parseInt(cid,16)!==RH.chainId)throw new Error('RPC answered chain '+parseInt(cid,16)+', not '+RH.chainId);
+  const n=parseInt(nonce,16),deleg=code.length===48&&code.toLowerCase().startsWith('0xef0100');
+  let type='Account',exp='good',label='Sealed';
+  if(code!=='0x'&&!deleg){type='Contract';exp='neu';label='Contract'}
+  else if(deleg){exp='bad';label='Delegated'}
+  else if(n>0){exp='bad';label='Revealed'}
+  if(deleg)type='Account (7702 → '+RH.short('0x'+code.slice(8))+')';
+  const wei=BigInt(bal),risk=exp!=='bad'?'—':wei>10n**18n?'High':wei>0n?'Medium':'Low';
+  return {a,type,exp,label,risk,n,bal:RH.eth(bal),block:parseInt(bn,16)};
+}
+const out=document.getElementById('r1');
+async function single(a){
+  if(!isAddr(a)){out.innerHTML='<div class="result bad">That is not a valid 0x address.</div>';return}
+  out.innerHTML='<div class="result">Reading Base…</div>';
+  try{const r=await scan(a);
+    out.innerHTML=`<div class="result ${r.exp==='bad'?'bad':r.exp==='good'?'good':''}"><span class="pill ${r.exp}">${r.label}</span>
+    <dl class="kv" style="margin-top:12px"><dt>Type</dt><dd>${RH.esc(r.type)}</dd><dt>Transactions sent</dt><dd>${r.n.toLocaleString('en')}</dd><dt>ETH balance</dt><dd>${r.bal}</dd><dt>Risk</dt><dd>${r.risk}</dd><dt>As of block</dt><dd>${r.block.toLocaleString('en')}</dd></dl>
+    <p class="muted" style="margin-top:10px">${r.exp==='bad'?'Move what you want to keep behind a post-quantum key, for example a Tessera vault.':r.exp==='good'?'Keep it receive-only and spend from another address.':'Check who can upgrade or administer this contract.'} <a href="${RH.explorer}/address/${a}">Open in explorer</a></p></div>`;
+  }catch(e){out.innerHTML=`<div class="result bad">Could not read the chain: ${RH.esc(e.message)}</div>`}
+}
+document.getElementById('one').onsubmit=e=>{e.preventDefault();single(document.getElementById('a1').value.trim())};
+document.getElementById('mine').onclick=async()=>{const a=RH.account||await RH.connect();if(a){document.getElementById('a1').value=a;single(a)}};
+
+let rows=[];const KEY='tessera-watch';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}};
+const save=o=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
+async function batch(list,compare){
+  const tb=document.querySelector('#bt tbody');list=[...new Set(list.filter(isAddr))].slice(0,20);
+  if(!list.length){RH.toast('No valid addresses');return}
+  tb.innerHTML=list.map(a=>`<tr><td class="m">${RH.short(a)}</td><td colspan="6" class="muted">waiting…</td></tr>`).join('');
+  rows=[];const prev=load();
+  for(let i=0;i<list.length;i+=3){const part=await Promise.all(list.slice(i,i+3).map(a=>scan(a).catch(e=>({a,err:e.message}))));rows.push(...part);
+    tb.innerHTML=rows.map(r=>r.err?`<tr><td class="m">${RH.short(r.a)}</td><td colspan="6">${RH.esc(r.err)}</td></tr>`:
+    `<tr><td class="m">${RH.short(r.a)}</td><td>${RH.esc(r.type)}</td><td><span class="pill ${r.exp}">${r.label}</span></td><td>${r.risk}</td><td>${r.n}</td><td>${r.bal}</td><td>${compare&&prev[r.a]?(prev[r.a].n!==r.n?`+${r.n-prev[r.a].n} tx`+(prev[r.a].n===0?' · first signature!':''):'no change'):'—'}</td></tr>`).join('')}
+  if(compare){const o=load();rows.forEach(r=>{if(!r.err)o[r.a]={n:r.n,label:r.label}});save(o)}
+}
+const lines=()=>document.getElementById('batch').value.split(/\s+/).map(s=>s.trim());
+document.getElementById('runB').onclick=()=>batch(lines(),false);
+document.getElementById('watchAdd').onclick=()=>{const o=load();lines().filter(isAddr).slice(0,50).forEach(a=>o[a]??={n:null});save(o);RH.toast(Object.keys(o).length+' addresses in watchlist (this browser only)')};
+document.getElementById('watchRun').onclick=()=>{const k=Object.keys(load());if(!k.length)return RH.toast('Watchlist is empty');document.getElementById('batch').value=k.join('\n');batch(k,true)};
+document.getElementById('csv').onclick=()=>{const t='address,type,state,risk,txs,eth\n'+rows.filter(r=>!r.err).map(r=>[r.a,r.type,r.label,r.risk,r.n,r.bal.replace(/,/g,'')].join(',')).join('\n');navigator.clipboard.writeText(t).then(()=>RH.toast('CSV copied'),()=>RH.toast('Copy refused'))};
+}
+</script></body></html>

@@ -1,0 +1,33 @@
+{
+  "name": "pqvault-mcp",
+  "version": "0.6.0",
+  "description": "MCP server that lets an AI agent act through a Tessera vault with its own leased key",
+  "type": "module",
+  "bin": {
+    "pqvault-mcp": "src/server.js"
+  },
+  "files": [
+    "src"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.12.0",
+    "pqvault-sdk": "^0.6.0",
+    "viem": "2.31.0",
+    "zod": "3.24.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tesserarh-max/tessera.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://tesseravault.xyz/",
+  "keywords": [
+    "post-quantum",
+    "base",
+    "vault",
+    "ai-agent",
+    "mcp",
+    "hash-based-signatures"
+  ]
+}

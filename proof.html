@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify it yourself — Tessera</title>
+<meta name="claude:search" content="Verify Tessera on Base: every mainnet deployment transaction on BaseScan, live vault count and Sentinel state, the list of actions the Gate refuses, and a link to test the AI agent demo vault.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault on Base.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Verify it yourself</div>
+  <h1>Don't trust the page. Read the chain.</h1>
+  <p class="lead">Tessera is live on Base mainnet. Below is every deployment transaction, linked to BaseScan, so you can check it yourself.</p>
+
+  <div class="card" id="mainnet" style="margin-top:24px">
+    <span class="pill good">Mainnet · chain 8453</span>
+    <h3 style="margin-top:8px">Live on Base mainnet</h3>
+    <p class="muted" style="margin-top:6px">Deployed on December 25, 2026, after every feature passed on testnet. Read live from the Base RPC:</p>
+    <div class="grid g3" style="margin-top:14px"><div><b class="mono" id="mVaults">…</b><p class="muted">vaults created</p></div><div><b class="mono" id="mSentinel">…</b><p class="muted">Sentinel</p></div><div><b class="mono">8453</b><p class="muted">Base chain id</p></div></div>
+    <div style="overflow-x:auto;margin-top:14px"><table><tr><th>Step</th><th>Address</th><th>Transaction</th></tr><tr><td>Sentinel deployed</td><td class="mono"><a href="https://basescan.org/address/0x5ac83C50e67205C8539beeaE2c90Efa29D014daA">0x5ac83C…4daA</a></td><td class="mono"><a href="https://basescan.org/tx/0xe14d9497ade9df17d249372c6e0eb537239f6b228267a9d46ccb0c9297747c41">0xe14d9497…</a></td></tr><tr><td>TesseraFactory deployed</td><td class="mono"><a href="https://basescan.org/address/0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40">0xeD0d32…4A40</a></td><td class="mono"><a href="https://basescan.org/tx/0x4d522b27d25b30053d1223f873ecd79afc7cdb4ac880a96470788e227a0d59c0">0x4d522b27…</a></td></tr><tr><td>IdentityRegistry deployed</td><td class="mono"><a href="https://basescan.org/address/0x3d0d66F7261263f3F1679DdfFba0C0383958CA54">0x3d0d66…CA54</a></td><td class="mono"><a href="https://basescan.org/tx/0x00ff8e053dd7237f29c986cadbd911c3242efdfaf45bfee76527be576bd44c70">0x00ff8e05…</a></td></tr><tr><td>SubVaultFactory deployed</td><td class="mono"><a href="https://basescan.org/address/0x89425Ac38383D18d6E64CcB98877C835DBaFFD93">0x89425A…FD93</a></td><td class="mono"><a href="https://basescan.org/tx/0x5f8fbb1878a9021c3d18e0fecee6a67f022d422d8c213b9eea8d4fd6043f5b55">0x5f8fbb18…</a></td></tr><tr><td>QuantumCheck deployed</td><td class="mono"><a href="https://basescan.org/address/0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF">0x5a16f2…0baF</a></td><td class="mono"><a href="https://basescan.org/tx/0x503c2fbd3282e6e350488ca6e091a5d088cf897fe8f6e4cff869a5ae0167dcc4">0x503c2fbd…</a></td></tr><tr><td>AI agent demo vault</td><td class="mono"><a href="https://basescan.org/address/0xb7CDC98F5F83Be0a5c2F5DcE6e35fbcb26c2726B">0xb7CDC9…726B</a></td><td class="mono"><a href="agent.html">test it →</a></td></tr></table></div>
+  </div>
+
+  <div class="card" style="margin-top:24px">
+    <h3>Things that were refused, on purpose</h3>
+    <p class="muted" style="margin-top:6px">A refused transaction never reaches a block, so it cannot be linked. These are checked by the test suite on every change, and the AI agent ones can be asked of the live demo vault. See the <a href="report.html">test report</a>.</p>
+    <table style="margin-top:10px"><tr><th>Attempt</th><th>Result</th></tr>
+    <tr><td>Agent spends past its daily cap</td><td><span class="pill bad">refused</span> OverCap</td></tr>
+    <tr><td>Agent moves a token with no cap, or past its cap</td><td><span class="pill bad">refused</span> OverTokenCap</td></tr>
+    <tr><td>Agent pays an address that is not on the list</td><td><span class="pill bad">refused</span> RecipientNotAllowed</td></tr>
+    <tr><td>Owner command with the right wallet but no post-quantum signature</td><td><span class="pill bad">refused</span> BadPQSignature</td></tr>
+    <tr><td>Re-using a one-time key</td><td><span class="pill bad">refused</span> LeafUsed</td></tr>
+    <tr><td>Guardians finishing a recovery before the waiting period</td><td><span class="pill bad">refused</span> NotReady</td></tr>
+    <tr><td>Agent acting while the vault is frozen</td><td><span class="pill bad">refused</span> IsFrozen</td></tr>
+    <tr><td>Agent with no lease, or a lease that ended</td><td><span class="pill bad">refused</span> NoLease / LeaseExpired</td></tr>
+    <tr><td>Agent calls a contract that is not on the list</td><td><span class="pill bad">refused</span> TargetNotAllowed</td></tr></table>
+    <p class="note" style="margin-top:8px">Ask a live vault yourself, for free: <a href="agent.html">Test the leash</a>.</p>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Make your own</h3>
+    <p class="muted" style="margin-top:6px">Create a vault on Base in a few minutes: <a href="vault.html">create a vault</a>. Source code: <a href="https://github.com/tesserarh-max/tessera">github.com/tesserarh-max/tessera</a>.</p>
+  </div>
+
+  
+</div></main>
+<script src="site.js"></script>
+<script>
+{const M=RH.mainnet,rpc=async(method,params)=>{const r=await fetch(M.rpc,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message);return j.result};
+const $=id=>document.getElementById(id);
+(async()=>{try{const [v,h]=await Promise.all([rpc('eth_call',[{to:M.factory,data:'0xa7c6a100'},'latest']),rpc('eth_call',[{to:M.sentinel,data:'0xf35289c9'},'latest'])]);
+$('mVaults').textContent=Number(BigInt(v));$('mSentinel').textContent=BigInt(h)===0n?'quiet':'tripped'}catch(e){$('mVaults').textContent='—'}})()}
+</script>
+</body></html>

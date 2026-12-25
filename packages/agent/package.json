@@ -1,0 +1,41 @@
+{
+  "name": "tessera-agent",
+  "version": "0.2.0",
+  "description": "An AI agent that works through a Tessera vault on a leash: every action is checked by the vault's Gate before it is sent, and every refusal is logged",
+  "type": "module",
+  "bin": {
+    "tessera-agent": "src/cli.js"
+  },
+  "main": "src/core.js",
+  "exports": {
+    ".": "./src/core.js",
+    "./brain": "./src/brain.js"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/unit.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
+    "pqvault-sdk": "^0.6.0",
+    "viem": "2.31.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tesserarh-max/tessera.git",
+    "directory": "packages/agent"
+  },
+  "homepage": "https://tesseravault.xyz/agent.html",
+  "keywords": [
+    "ai-agent",
+    "base",
+    "vault",
+    "claude",
+    "on-chain-agent",
+    "guardrails"
+  ]
+}

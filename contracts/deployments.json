@@ -1,0 +1,15 @@
+{
+  "base-mainnet": {
+    "chainId": 8453,
+    "rpc": "https://mainnet.base.org",
+    "Sentinel": "0x5ac83C50e67205C8539beeaE2c90Efa29D014daA",
+    "TesseraFactory": "0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40",
+    "IdentityRegistry": "0x3d0d66F7261263f3F1679DdfFba0C0383958CA54",
+    "SubVaultFactory": "0x89425Ac38383D18d6E64CcB98877C835DBaFFD93",
+    "QuantumCheck": "0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF",
+    "demoVault": "0xb7CDC98F5F83Be0a5c2F5DcE6e35fbcb26c2726B",
+    "explorer": "https://basescan.org",
+    "deployBlock": 74972890,
+    "deployBlockNote": "deployed 2026-12-25"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "pqvault-watch",
+  "version": "0.3.0",
+  "description": "Watch Base wallets and Tessera vaults; alert to Telegram, Discord, Slack, ntfy or any webhook",
+  "type": "module",
+  "bin": {
+    "pqvault-watch": "src/watch.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tesserarh-max/tessera.git",
+    "directory": "packages/watch"
+  },
+  "homepage": "https://tesseravault.xyz/monitor.html",
+  "keywords": [
+    "post-quantum",
+    "base",
+    "monitor",
+    "alerts",
+    "telegram"
+  ]
+}

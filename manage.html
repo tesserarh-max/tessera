@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manage vault — Tessera</title>
+<meta name="claude:search" content="Manage a Tessera vault on Base: read its status, fund it, look up agent leases, freeze it when the Sentinel trips, and send owner commands signed with the post-quantum backup phrase.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault on Base.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Vault app</div>
+  <h1>Manage a vault</h1>
+  <p class="lead">Read a vault's state, fund it, check agent leases and send owner commands. Owner commands need the owner wallet and the 24-word backup phrase; the phrase stays in this tab.</p>
+  <p class="note" style="margin-top:18px">Live on <span class="netlabel">Base</span>. <a href="vault.html">Create a vault</a></p>
+
+  <div class="card" style="margin-top:24px">
+    <label class="field"><span>Vault address</span><input id="va" placeholder="0x…" autocomplete="off"></label>
+    <div class="cta"><button class="btn" id="load">Load vault</button><span class="muted" id="mine"></span></div>
+  </div>
+
+  <div id="body" hidden>
+  <div class="grid g2" style="align-items:start;margin-top:20px">
+    <div class="card"><h3>Status</h3><dl class="kv" id="kv" style="margin-top:14px"></dl>
+      <div class="cta" style="margin-top:14px"><button class="btn ghost sm" id="refresh">Refresh</button><a class="btn ghost sm" id="exp" target="_blank" rel="noopener">Explorer</a></div></div>
+    <div class="card">
+      <h3>Fund</h3>
+      <p class="muted">Anyone can send ETH to the vault.</p>
+      <label class="field"><span>Amount (ETH)</span><input id="amt" value="0.001"></label>
+      <button class="btn sm" id="fund">Send ETH</button>
+      <h3 style="margin-top:26px">Agent lease</h3>
+      <label class="field"><span>Agent address</span><input id="ag" placeholder="0x…"></label>
+      <button class="btn ghost sm" id="look">Look up</button>
+      <div id="lease" class="muted" style="margin-top:10px"></div>
+      <h3 style="margin-top:26px">Emergency freeze</h3>
+      <p class="muted">Anyone may freeze the vault once its Sentinel has tripped at the vault's follow level.</p>
+      <button class="btn ghost sm" id="frz">Freeze</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Owner commands</h3>
+    <p class="muted">Each command is sent by the owner wallet and signed with one of the vault's 1,024 one-time post-quantum keys, rebuilt from your 24 words.</p>
+    <label class="field"><span>24-word backup phrase</span><textarea id="ph" style="min-height:80px" autocomplete="off" spellcheck="false"></textarea></label>
+    <button class="btn ghost sm" id="unlock">Unlock keys</button> <span class="muted" id="unl"></span>
+    <div class="grid g2" style="margin-top:18px;align-items:start">
+      <div><h4>Set or change a lease</h4>
+        <label class="field"><span>Agent</span><input id="la" placeholder="0x…"></label>
+        <label class="field"><span>Days</span><input id="ld" value="30"></label>
+        <label class="field"><span>Cap per day (ETH)</span><input id="lc" value="0.05"></label>
+        <button class="btn sm" data-op="lease">Set lease</button> <button class="btn ghost sm" data-op="revoke">Revoke lease</button></div>
+      <div><h4>Lists and safety</h4>
+        <label class="field"><span>Address</span><input id="lx" placeholder="0x…"></label>
+        <div class="cta"><button class="btn ghost sm" data-op="rcpt1">Allow recipient</button><button class="btn ghost sm" data-op="rcpt0">Remove recipient</button></div>
+        <div class="cta"><button class="btn ghost sm" data-op="tgt1">Allow target</button><button class="btn ghost sm" data-op="tgt0">Remove target</button></div>
+        <label class="field" style="margin-top:12px"><span>Sentinel follow level (0 off, 1 copper, 2 silver, 3 gold)</span><input id="fl" value="1"></label>
+        <div class="cta"><button class="btn ghost sm" data-op="follow">Set follow level</button><button class="btn ghost sm" data-op="unfreeze">Unfreeze</button></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px;align-items:start">
+      <div><h4>Guardians</h4>
+        <label class="field"><span>Guardian addresses (one per line; empty turns recovery off)</span><textarea id="gl" placeholder="0x…"></textarea></label>
+        <div class="grid g2"><label class="field"><span>Approvals needed</span><input id="gt" value="1"></label><label class="field"><span>Waiting period (days)</span><input id="gd" value="7"></label></div>
+        <button class="btn ghost sm" data-op="guardians">Set guardians</button> <button class="btn ghost sm" data-op="cancel">Cancel pending recovery</button></div>
+      <div><h4>Rotate post-quantum key</h4>
+        <p class="muted">Makes a new 24-word phrase and moves the vault to it. The old words stop working. Do this before the one-time keys run out.</p>
+        <button class="btn ghost sm" id="newph">Make new 24 words</button>
+        <div id="newwords" class="hex" style="margin-top:10px" hidden></div>
+        <button class="btn sm" data-op="rotate" style="margin-top:10px">Rotate to the new words</button></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px;align-items:start">
+      <div><h4>Token caps</h4>
+        <p class="muted">An agent can move a token only up to its daily cap. With no cap set, it cannot move that token at all. The token must also be on the contract list.</p>
+        <div class="grid g2"><label class="field"><span>Token address</span><input id="tkA" placeholder="0x…" spellcheck="false"></label><label class="field"><span>Max per day (whole tokens)</span><input id="tkC" value="100"></label></div>
+        <p class="note">Applies to the agent in the lease field above. Set 0 to block the token again.</p>
+        <button class="btn ghost sm" data-op="tokencap">Set token cap</button> <span class="muted" id="tkS"></span></div>
+      <div><h4>Gas tank</h4>
+        <p class="muted">The vault pays back your gas for owner commands, up to these limits. 0 turns it off.</p>
+        <div class="grid g2"><label class="field"><span>Max per command (ETH)</span><input id="gtc" value="0.0001"></label><label class="field"><span>Max per day (ETH)</span><input id="gtd" value="0.001"></label></div>
+        <button class="btn ghost sm" data-op="gastank">Set gas tank</button></div>
+      <div><h4>Sub-vaults</h4>
+        <p class="muted">A sub-vault has no keys; this vault controls it. Give each agent its own, so a mistake stays inside its funds.</p>
+        <div id="subs" class="muted" style="margin-bottom:8px">—</div>
+        <button class="btn ghost sm" data-op="subnew">Create sub-vault</button>
+        <label class="field" style="margin-top:10px"><span>Sub-vault</span><select id="subsel"></select></label>
+        <div class="grid g2"><label class="field"><span>Fund with (ETH)</span><input id="subamt" value="0.001"></label><label class="field"><span>Agent for it</span><input id="subag" placeholder="0x…"></label></div>
+        <div class="grid g2"><label class="field"><span>Lease days</span><input id="subd" value="30"></label><label class="field"><span>Cap per day (ETH)</span><input id="subc" value="0.0005"></label></div>
+        <div class="cta"><button class="btn ghost sm" data-op="subfund">Fund sub-vault</button><button class="btn ghost sm" data-op="sublease">Set its agent lease</button><button class="btn ghost sm" data-op="subback">Pull funds back</button></div></div>
+    </div>
+    <div id="log" class="hex" style="margin-top:16px;max-height:220px">—</div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3>Guardian recovery</h3>
+    <p class="muted">For guardians. Connect a guardian wallet. A proposal moves the vault to a new owner wallet and a new post-quantum root (the owner makes new 24 words with the <a href="vault.html">wizard</a> and shares only the root). After enough approvals and the waiting period, anyone can finish it. The current owner can cancel during the wait.</p>
+    <div id="rec" class="result" style="margin:12px 0">—</div>
+    <div class="grid g2"><label class="field"><span>New owner wallet</span><input id="rno" placeholder="0x…"></label><label class="field"><span>New post-quantum root</span><input id="rnr" placeholder="0x… (64 hex characters)"></label></div>
+    <div class="cta"><button class="btn ghost sm" id="rprop">Propose</button><button class="btn ghost sm" id="rapp">Approve</button><button class="btn sm" id="rexe">Finish recovery</button></div>
+  </div>
+  </div>
+</div></main>
+<script src="site.js"></script>
+<script type="module">
+import {mnemonicToSeedSync,validateMnemonic,generateMnemonic} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/+esm';
+import {wordlist} from 'https://cdn.jsdelivr.net/npm/@scure/bip39@1.6.0/wordlists/english.js/+esm';
+import {keygen} from './hashsig.js';
+import {createPublicClient,http,isHex,encodeFunctionData,encodeAbiParameters,keccak256,encodePacked,parseEther,formatEther,isAddress,getAddress} from 'https://cdn.jsdelivr.net/npm/viem@2.31.0/+esm';
+const NET=RH.app,$=id=>document.getElementById(id);
+const pub=createPublicClient({transport:http(NET.rpc)});
+const f=(name,outputs,inputs=[])=>({type:'function',name,stateMutability:'view',inputs:inputs.map(t=>({type:t})),outputs:outputs.map(t=>({type:t}))});
+const VAULT=[f('owner',['address']),f('sentinel',['address']),f('pqRoot',['bytes32']),f('nextLeaf',['uint32']),f('nonce',['uint256']),f('followLevel',['uint8']),f('frozen',['bool']),
+ {type:'function',name:'leases',stateMutability:'view',inputs:[{type:'address'}],outputs:[{name:'expiry',type:'uint64'},{name:'day',type:'uint64'},{name:'capPerDay',type:'uint128'},{name:'spentToday',type:'uint128'}]},
+ {type:'error',name:'NotOwner',inputs:[]},{type:'error',name:'BadPQSignature',inputs:[]},{type:'error',name:'LeafUsed',inputs:[]},{type:'error',name:'IsFrozen',inputs:[]},{type:'error',name:'NoLease',inputs:[]},{type:'error',name:'LeaseExpired',inputs:[]},{type:'error',name:'TargetNotAllowed',inputs:[]},{type:'error',name:'RecipientNotAllowed',inputs:[]},{type:'error',name:'OverCap',inputs:[]},{type:'error',name:'SentinelQuiet',inputs:[]},{type:'error',name:'NotGuardian',inputs:[]},{type:'error',name:'BadGuardians',inputs:[]},{type:'error',name:'NoRecovery',inputs:[]},{type:'error',name:'AlreadyApproved',inputs:[]},{type:'error',name:'NotReady',inputs:[]},
+ {type:'error',name:'CallFailed',inputs:[{type:'bytes'}]},
+ {type:'function',name:'freeze',stateMutability:'nonpayable',inputs:[],outputs:[]},
+ f('guardians',['address[]']),f('gasTankPerCommand',['uint128']),f('gasTankPerDay',['uint128']),f('guardianThreshold',['uint8']),f('recoveryDelay',['uint32']),
+ {type:'function',name:'recovery',stateMutability:'view',inputs:[],outputs:[{name:'newOwner',type:'address'},{name:'newRoot',type:'bytes32'},{name:'readyAt',type:'uint64'},{name:'approvals',type:'uint8'},{name:'round',type:'uint32'}]},
+ {type:'function',name:'proposeRecovery',stateMutability:'nonpayable',inputs:[{type:'address'},{type:'bytes32'}],outputs:[]},
+ {type:'function',name:'approveRecovery',stateMutability:'nonpayable',inputs:[{type:'uint32'}],outputs:[]},
+ {type:'function',name:'executeRecovery',stateMutability:'nonpayable',inputs:[],outputs:[]},
+ {type:'function',name:'command',stateMutability:'nonpayable',inputs:[{name:'op',type:'uint8'},{name:'args',type:'bytes'},{name:'sig',type:'tuple',components:[{name:'leaf',type:'uint32'},{name:'ots',type:'bytes32[67]'},{name:'path',type:'bytes32[10]'}]}],outputs:[{type:'bytes'}]}];
+const SUBF=[f('subVaultsOf',['address[]'],['address']),{type:'function',name:'create',stateMutability:'nonpayable',inputs:[],outputs:[{type:'address'}]}];
+const SUB=[{type:'function',name:'setLease',stateMutability:'nonpayable',inputs:[{type:'address'},{type:'uint64'},{type:'uint128'}],outputs:[]},{type:'function',name:'execute',stateMutability:'nonpayable',inputs:[{type:'address'},{type:'uint256'},{type:'bytes'}],outputs:[{type:'bytes'}]}];
+const SENT=[f('tripped',['bool'],['uint8']),f('canaryCount',['uint256'])];
+let V=null,info=null,keys=null;
+const read=(fn,args=[])=>pub.readContract({address:V,abi:VAULT,functionName:fn,args});
+const log=m=>{const l=$('log');l.textContent=(l.textContent==='—'?'':l.textContent+'\n')+m;l.scrollTop=l.scrollHeight};
+const LV=['off','copper','silver','gold'];
+
+async function load(){const a=$('va').value.trim();if(!isAddress(a))return RH.toast('Enter a vault address');V=getAddress(a);
+ if(await pub.getCode({address:V}).then(c=>!c||c==='0x'))return RH.toast('No vault at that address on '+NET.name);
+ history.replaceState(null,'','?v='+V);$('body').hidden=false;$('exp').href=NET.explorer+'/address/'+V;await status()}
+async function status(){
+ const [owner,sentinel,root,leaf,nonce,follow,frozen,bal]=await Promise.all(['owner','sentinel','pqRoot','nextLeaf','nonce','followLevel','frozen'].map(x=>read(x)).concat(pub.getBalance({address:V})));
+ const [trip,canaries]=await Promise.all([follow?pub.readContract({address:sentinel,abi:SENT,functionName:'tripped',args:[follow]}):false,pub.readContract({address:sentinel,abi:SENT,functionName:'canaryCount'})]);
+ info={owner,root,follow,frozen,trip};
+ $('kv').innerHTML=`<dt>Balance</dt><dd>${formatEther(bal)} ETH</dd><dt>Owner</dt><dd class="mono">${RH.short(owner)}</dd>
+ <dt>PQ root</dt><dd class="mono" style="word-break:break-all;font-size:12px">${root}</dd><dt>One-time keys left</dt><dd>${(1024-Number(leaf)).toLocaleString('en')} of 1,024${1024-Number(leaf)<50?' <span class="pill bad">rotate soon</span>':''}</dd>
+ <dt>Commands so far</dt><dd>${nonce}</dd><dt>State</dt><dd>${frozen?'<span class="pill bad">Frozen</span>':'<span class="pill good">Active</span>'}</dd>
+ <dt>Sentinel follow</dt><dd>${LV[follow]||follow} · ${canaries} canar${canaries==1n?'y':'ies'} · ${follow?(trip?'<span class="pill bad">tripped</span>':'quiet'):'not followed'}</dd>`;
+ $('frz').disabled=frozen||!trip;$('mine').textContent='';
+ const [gl,gt,gd,rc]=await Promise.all([read('guardians'),read('guardianThreshold'),read('recoveryDelay'),read('recovery')]);
+ const [nOwner,nRoot,readyAt,appr,round]=rc;info.round=round;
+ const [gtc,gtd,subs]=await Promise.all([read('gasTankPerCommand'),read('gasTankPerDay'),pub.readContract({address:NET.subVaultFactory,abi:SUBF,functionName:'subVaultsOf',args:[V]})]);
+ const sb=await Promise.all(subs.map(a=>pub.getBalance({address:a})));
+ $('subs').innerHTML=subs.length?subs.map((a,i)=>`<span class="mono">${RH.short(a)}</span> · ${formatEther(sb[i])} ETH`).join('<br>'):'No sub-vaults yet.';
+ const cur=$('subsel').value;$('subsel').innerHTML=subs.map(a=>`<option value="${a}">${RH.short(a)}</option>`).join('');if(subs.includes(cur))$('subsel').value=cur;
+ $('kv').innerHTML+=`<dt>Gas tank</dt><dd>${gtc?formatEther(gtc)+' ETH per command, '+formatEther(gtd)+' per day':'off'}</dd>`;
+ $('kv').innerHTML+=`<dt>Guardians</dt><dd>${gl.length?gt+' of '+gl.length+' · wait '+(gd/86400).toFixed(gd%86400?2:0)+' days':'off'}</dd>`;
+ $('rec').innerHTML=!gl.length?'Recovery is off for this vault.':nOwner==='0x0000000000000000000000000000000000000000'?`No recovery pending. Guardians: ${gl.map(RH.short).join(', ')}.`:
+  `<b>Recovery pending</b> (round ${round}): new owner ${RH.short(nOwner)}, ${appr} of ${gt} approvals. ${readyAt?(Number(readyAt)*1000>Date.now()?'Can finish after '+new Date(Number(readyAt)*1000).toLocaleString()+'.':'<b>Ready to finish.</b>'):'Waiting for approvals.'}`;}
+async function lease(){const a=$('ag').value.trim();if(!isAddress(a))return RH.toast('Enter an agent address');
+ const [expiry,day,cap,spent]=await read('leases',[getAddress(a)]);const now=Date.now()/1000;
+ $('lease').innerHTML=expiry===0n?'No lease for this agent.':`${Number(expiry)>now?'<span class="pill good">Active</span>':'<span class="pill neu">Expired</span>'} until ${new Date(Number(expiry)*1000).toLocaleString()}<br>Cap ${formatEther(cap)} ETH per day · spent ${Number(day)===Math.floor(now/86400)?formatEther(spent):'0'} ETH today`}
+async function send(to,data,value=0n){const from=await RH.connect(NET);if(!from)throw new Error('No wallet');
+ const h=await RH.provider().request({method:'eth_sendTransaction',params:[{from,to,data,value:'0x'+value.toString(16)}]});log('tx '+h);
+ const rc=await pub.waitForTransactionReceipt({hash:h});if(rc.status!=='success')throw new Error('transaction reverted');return rc}
+async function cmd(op,types,vals,after){
+ if(!keys)throw new Error('Unlock keys with your 24 words first');
+ const from=await RH.connect(NET);if(!from)return;if(getAddress(from)!==info.owner)throw new Error('Connect the owner wallet '+RH.short(info.owner));
+ const args=types.length?encodeAbiParameters(types.map(t=>({type:t})),vals):'0x';
+ const [nonce,leaf]=await Promise.all([read('nonce'),read('nextLeaf')]);if(leaf>=1024)throw new Error('All one-time keys are used: rotate the root with the SDK');
+ const d=keccak256(encodePacked(['string','uint256','address','uint256','uint32','uint8','bytes32'],['TESSERA-PQ-v1',BigInt(NET.chainId),V,nonce,leaf,op,keccak256(args)]));
+ log('Signing command '+op+' with one-time key #'+leaf);
+ const sig=keys.sign(d,Number(leaf));try{await pub.simulateContract({address:V,abi:VAULT,functionName:'command',args:[op,args,sig],account:from})}catch(e){const n=e.walk?.(x=>x?.data?.errorName)?.data?.errorName;throw new Error(WHY[n]||(n==='CallFailed'?'the call inside the command failed (for example, not enough ETH in the vault)':n)||e.shortMessage||e.message)}
+ await send(V,encodeFunctionData({abi:VAULT,functionName:'command',args:[op,args,sig]}));if(after)after();log('Accepted.');await status()}
+const sub=()=>{const a=$('subsel').value;if(!isAddress(a))throw new Error('Create a sub-vault first');return a};
+const addr=id=>{const a=$(id).value.trim();if(!isAddress(a))throw new Error('Enter a valid address');return getAddress(a)};
+const OPS={
+ lease:()=>cmd(1,['address','uint64','uint128'],[addr('la'),BigInt(Math.floor(Date.now()/1000)+Math.round(+$('ld').value*86400)),parseEther($('lc').value)]),
+ revoke:()=>cmd(2,['address'],[addr('la')]),
+ tgt1:()=>cmd(3,['address','bool'],[addr('lx'),true]),tgt0:()=>cmd(3,['address','bool'],[addr('lx'),false]),
+ rcpt1:()=>cmd(4,['address','bool'],[addr('lx'),true]),rcpt0:()=>cmd(4,['address','bool'],[addr('lx'),false]),
+ follow:()=>{const l=+$('fl').value;if(!(l>=0&&l<=3))throw new Error('Level is 0 to 3');return cmd(5,['uint8'],[l])},
+ unfreeze:()=>cmd(6,[],[]),
+ guardians:()=>{const g=$('gl').value.split(/\s+/).filter(Boolean).map(a=>{if(!isAddress(a))throw new Error('Not an address: '+a);return getAddress(a)});
+  const t=g.length?+$('gt').value:0,d=g.length?Math.round(+$('gd').value*86400):0;return cmd(8,['address[]','uint8','uint32'],[g,t,d])},
+ cancel:()=>cmd(9,[],[]),
+ tokencap:async()=>{const t=addr('tkA');let d=18;try{d=Number(await pub.readContract({address:t,abi:[f('decimals',['uint8'])],functionName:'decimals'}))}catch{}
+  const v=$('tkC').value.trim();if(!/^\d+(\.\d+)?$/.test(v))throw new Error('Enter a number');const [i,fr='']=v.split('.');const amt=BigInt(i)*10n**BigInt(d)+BigInt((fr+'0'.repeat(d)).slice(0,d)||'0');
+  $('tkS').textContent=`${v} tokens = ${amt} units (${d} decimals)`;return cmd(11,['address','address','uint128'],[addr('la'),t,amt])},
+ gastank:()=>cmd(10,['uint128','uint128'],[parseEther($('gtc').value||'0'),parseEther($('gtd').value||'0')]),
+ subnew:()=>cmd(0,['address','uint256','bytes'],[NET.subVaultFactory,0n,encodeFunctionData({abi:SUBF,functionName:'create'})]),
+ subfund:()=>cmd(0,['address','uint256','bytes'],[sub(),parseEther($('subamt').value),'0x']),
+ sublease:()=>cmd(0,['address','uint256','bytes'],[sub(),0n,encodeFunctionData({abi:SUB,functionName:'setLease',args:[addr('subag'),BigInt(Math.floor(Date.now()/1000)+Math.round(+$('subd').value*86400)),parseEther($('subc').value)]})]),
+ subback:()=>cmd(0,['address','uint256','bytes'],[sub(),0n,encodeFunctionData({abi:SUB,functionName:'execute',args:[V,parseEther($('subamt').value),'0x']})]),
+ rotate:async()=>{if(!newKeys)throw new Error('Make the new 24 words first and write them down');const nk=newKeys;await cmd(7,['bytes32'],[nk.root],()=>{keys=nk;info.root=nk.root;newKeys=null;$('newwords').hidden=true;log('Rotated. Use the NEW 24 words from now on.')})}};
+let newKeys=null;
+$('newph').onclick=async()=>{const w=$('newwords');w.hidden=false;w.textContent='Building 1,024 one-time keys (10–20 s)…';await new Promise(r=>setTimeout(r,30));
+ const ph=generateMnemonic(wordlist,256);newKeys=keygen(mnemonicToSeedSync(ph).slice(0,32));w.textContent='Write these down in order, then press Rotate:\n\n'+ph.split(' ').map((x,i)=>(i+1)+'. '+x).join('   ')+'\n\nNew root: '+newKeys.root};
+const WHY={NotReady:'not ready yet: it needs enough approvals and the waiting period must pass',NoRecovery:'no recovery is pending',NotGuardian:'the connected wallet is not a guardian of this vault',AlreadyApproved:'this guardian already approved',BadGuardians:'invalid: the new owner cannot be a guardian, and the root must not be empty',SentinelQuiet:'the Sentinel has not tripped at this vault\'s follow level',NotOwner:'connect the owner wallet',BadPQSignature:'the post-quantum signature does not match: wrong 24 words?',LeafUsed:'that one-time key was already used; refresh and try again'};
+const gsend=async(fn,args)=>{if(busy)return;lock(true);try{const account=await RH.connect(NET);if(!account)throw new Error('No wallet');try{await pub.simulateContract({address:V,abi:VAULT,functionName:fn,args,account})}catch(e){const n=e.cause?.data?.errorName||e.walk?.(x=>x.data?.errorName)?.data?.errorName;throw new Error(WHY[n]||n||e.shortMessage||e.message)}await send(V,encodeFunctionData({abi:VAULT,functionName:fn,args}));log(fn+' done.');await status()}catch(e){log('Stopped: '+(e.shortMessage||e.message))}lock(false);if(info)$('frz').disabled=info.frozen||!info.trip};
+$('rprop').onclick=()=>{const o=$('rno').value.trim(),r=$('rnr').value.trim();if(!isAddress(o))return RH.toast('Enter the new owner wallet');if(!isHex(r)||r.length!==66)return RH.toast('The root is 0x plus 64 hex characters');gsend('proposeRecovery',[getAddress(o),r])};
+$('rapp').onclick=()=>gsend('approveRecovery',[info.round]);
+$('rexe').onclick=()=>gsend('executeRecovery',[]);
+let busy=false;const lock=on=>{busy=on;document.querySelectorAll('[data-op],#rprop,#rapp,#rexe,#frz,#fund').forEach(x=>x.disabled=on)};
+document.querySelectorAll('[data-op]').forEach(b=>b.onclick=async()=>{if(busy)return;lock(true);try{await OPS[b.dataset.op]()}catch(e){log('Stopped: '+(e.shortMessage||e.message))}lock(false);if(info)$('frz').disabled=info.frozen||!info.trip});
+$('unlock').onclick=async()=>{const p=$('ph').value.trim().toLowerCase().split(/\s+/).join(' ');
+ if(!validateMnemonic(p,wordlist))return RH.toast('That is not a valid 24-word phrase');
+ $('unl').textContent='Building 1,024 one-time keys (10–20 s)…';await new Promise(r=>setTimeout(r,30));
+ const k=keygen(mnemonicToSeedSync(p).slice(0,32));
+ if(info&&k.root.toLowerCase()!==info.root.toLowerCase()){keys=null;$('unl').textContent='These words do not match this vault\'s PQ root.';return}
+ keys=k;$('ph').value='';$('unl').textContent='Keys unlocked for this tab. The phrase field was cleared.'};
+$('load').onclick=()=>load().catch(e=>RH.toast(e.shortMessage||e.message));
+$('refresh').onclick=()=>status().catch(e=>RH.toast(e.message));
+$('look').onclick=()=>lease().catch(e=>RH.toast(e.shortMessage||e.message));
+$('fund').onclick=async()=>{if(busy)return;lock(true);try{await send(V,'0x',parseEther($('amt').value));log('Funded.');await status()}catch(e){log('Stopped: '+(e.shortMessage||e.message))}lock(false)};
+$('frz').onclick=()=>gsend('freeze',[]);
+const saved=(()=>{try{return JSON.parse(localStorage.getItem('tessera-vaults')||'[]')}catch{return[]}})();
+const q=new URLSearchParams(location.search).get('v')||saved[0];if(q){$('va').value=q;load().catch(()=>{})}
+if(saved.length>1)$('mine').textContent='Your vaults in this browser: '+saved.map(RH.short).join(', ');
+</script></body></html>

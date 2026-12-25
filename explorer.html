@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explorer — Tessera</title>
+<meta name="claude:search" content="Tessera Explorer shows live Base blocks, gas price and block time over public RPC, and looks up any block, transaction or address with its quantum exposure.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault on Base.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css"></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Explorer · Base</div>
+  <h1>Base, live</h1>
+  <div class="steps" id="netsel" style="margin:6px 0 18px"><a href="explorer.html" id="nm">Base · 8453</a></div>
+  <form class="scan" id="q" style="max-width:none"><input id="qi" placeholder="Block number, transaction hash or address" spellcheck="false"><button>SEARCH</button></form>
+  <div id="qo" style="margin:14px 0"></div>
+  <div class="card" style="margin-top:12px"><div class="grid g4">
+    <div class="stat"><b id="k1">—</b><span>latest block</span></div>
+    <div class="stat"><b id="k2">—</b><span>average block time</span></div>
+    <div class="stat"><b id="k3">—</b><span>gas price (gwei)</span></div>
+    <div class="stat"><b id="k4">—</b><span>txs in last 10 blocks</span></div>
+  </div><p class="note" id="upd">Connecting to mainnet.base.org…</p></div>
+  <div class="card" style="margin-top:20px"><h3>Latest blocks</h3><div class="scroll"><table><thead><tr><th>Block</th><th>Age</th><th>Txs</th><th>Gas used</th><th>Hash</th></tr></thead><tbody id="blocks"></tbody></table></div></div>
+</div></main>
+<script src="site.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+$('nm').className='on';
+const ago=t=>{const s=Math.max(0,Math.round(Date.now()/1000-t));return s<60?s+' s ago':Math.round(s/60)+' min ago'};
+async function tick(){
+ try{const n=parseInt(await RH.call('eth_blockNumber'),16);const gp=await RH.call('eth_gasPrice');
+  const bs=(await Promise.all([...Array(10)].map((_,i)=>RH.call('eth_getBlockByNumber',['0x'+(n-1-i).toString(16),false]).catch(()=>null)))).filter(Boolean);if(bs.length<2)throw new Error('busy, retrying');
+  $('k1').textContent=n.toLocaleString('en');
+  const dt=(parseInt(bs[0].timestamp,16)-parseInt(bs[bs.length-1].timestamp,16))/(bs.length-1);$('k2').textContent=dt.toFixed(2)+' s';
+  $('k3').textContent=(Number(BigInt(gp))/1e9).toFixed(4);
+  $('k4').textContent=bs.reduce((a,b)=>a+b.transactions.length,0);
+  $('blocks').innerHTML=bs.map(b=>`<tr><td><a href="#" data-b="${parseInt(b.number,16)}">${parseInt(b.number,16).toLocaleString('en')}</a></td><td>${ago(parseInt(b.timestamp,16))}</td><td>${b.transactions.length}</td><td>${parseInt(b.gasUsed,16).toLocaleString('en')}</td><td class="m">${RH.short(b.hash)}</td></tr>`).join('');
+  document.querySelectorAll('[data-b]').forEach(a=>a.onclick=e=>{e.preventDefault();$('qi').value=a.dataset.b;look(a.dataset.b)});
+  $('upd').textContent='Updated '+new Date().toLocaleTimeString()+' · refreshes every 10 s';
+ }catch(e){$('upd').textContent='Could not reach the Base RPC: '+e.message}
+}
+async function look(v){const o=$('qo');o.innerHTML='<div class="result">Looking up…</div>';
+ try{
+  if(/^0x[0-9a-fA-F]{40}$/.test(v)){const [nn,b,c]=await Promise.all([RH.call('eth_getTransactionCount',[v,'latest']),RH.call('eth_getBalance',[v,'latest']),RH.call('eth_getCode',[v,'latest'])]);const n=parseInt(nn,16);
+   o.innerHTML=`<div class="result"><b>Address</b> <span class="mono">${v}</span><dl class="kv" style="margin-top:10px"><dt>Type</dt><dd>${c==='0x'?'Account':'Contract'}</dd><dt>Balance</dt><dd>${RH.eth(b)} ETH</dd><dt>Txs sent</dt><dd>${n}</dd><dt>Quantum exposure</dt><dd>${c!=='0x'&&c.length!==48?'No key pair':n>0?'<span class="pill bad">Public key exposed</span>':'<span class="pill good">Not revealed</span>'}</dd></dl></div>`}
+  else if(/^0x[0-9a-fA-F]{64}$/.test(v)){const t=await RH.call('eth_getTransactionByHash',[v]);if(!t)throw new Error('Transaction not found');
+   o.innerHTML=`<div class="result"><b>Transaction</b><dl class="kv" style="margin-top:10px"><dt>Block</dt><dd>${parseInt(t.blockNumber,16)}</dd><dt>From</dt><dd class="mono">${t.from}</dd><dt>To</dt><dd class="mono">${t.to||'contract creation'}</dd><dt>Value</dt><dd>${RH.eth(t.value)} ETH</dd><dt>Signature</dt><dd>ECDSA secp256k1 (r, s, v) · public key recoverable</dd></dl></div>`}
+  else if(/^\d+$/.test(v)){const b=await RH.call('eth_getBlockByNumber',['0x'+(+v).toString(16),false]);if(!b)throw new Error('Block not found');
+   o.innerHTML=`<div class="result"><b>Block ${(+v).toLocaleString('en')}</b><dl class="kv" style="margin-top:10px"><dt>Time</dt><dd>${new Date(parseInt(b.timestamp,16)*1000).toLocaleString()}</dd><dt>Transactions</dt><dd>${b.transactions.length}</dd><dt>Gas used</dt><dd>${parseInt(b.gasUsed,16).toLocaleString('en')}</dd><dt>Hash</dt><dd class="mono" style="word-break:break-all">${b.hash}</dd></dl></div>`}
+  else throw new Error('Enter a block number, a 0x transaction hash or a 0x address');
+ }catch(e){o.innerHTML=`<div class="result bad">${RH.esc(e.message)}</div>`}}
+$('q').onsubmit=e=>{e.preventDefault();look($('qi').value.trim())};
+tick();setInterval(tick,10000);
+}
+</script></body></html>

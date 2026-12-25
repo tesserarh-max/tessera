@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta name="twitter:site" content="@tesseravault"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chain — Tessera</title>
+<meta name="claude:search" content="Tessera Chain design and live demo: a compact 112-byte payment that names a registered key id and carries an ML-DSA-44 and an SLH-DSA signature. Sign a real payment in the browser, corrupt one byte to see it refused, and mine practice blocks on a mosaic chain.">
+<link rel="icon" href="favicon.svg">
+<meta property="og:title" content="Tessera — every key, set in stone">
+<meta property="og:description" content="Post-quantum scanner, identity and agent vault on Base.">
+<meta property="og:image" content="https://tesseravault.xyz/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+<style>
+.anat{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;margin:16px 0}
+.anat i{aspect-ratio:1;background:#2a2622;transition:background .3s}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink2)}.key span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c)}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.fields div{border:1px solid var(--line);padding:8px 10px;font-size:12px;border-radius:3px}.fields b{display:block;font:700 13px var(--mono)}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:28px}
+.spec div{padding:20px;border-left:1px solid var(--line)}.spec div:first-child{border-left:0}
+.spec b{display:block;font:900 30px var(--head);font-variation-settings:"wdth" 112}
+@media(max-width:900px){.spec,.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.anat{grid-template-columns:repeat(20,minmax(0,1fr))}}
+</style></head><body><nav></nav>
+<main class="page"><div class="wrap">
+  <div class="eyebrow">Tessera Chain · design preview</div>
+  <h1>Small payments. Two locks.</h1>
+  <p class="lead">Public keys are registered once with a <b>key reveal</b>. After that, each payment is a 112-byte body that names your key id, sealed by ML-DSA-44 and SLH-DSA. Every node checks both.</p>
+  <p class="warn" style="margin-top:18px">No testnet yet. The signing and mining below are real, run in your browser, and are not broadcast.</p>
+
+  <div class="spec">
+    <div><b>112 B</b><span class="muted">payment body</span></div>
+    <div><b>10.4 KB</b><span class="muted">with both signatures</span></div>
+    <div><b>30 s</b><span class="muted">target block time</span></div>
+    <div><b>60</b><span class="muted">blocks until spendable</span></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:36px;align-items:start">
+    <div class="card">
+      <h3>Write a payment</h3>
+      <div class="grid g2"><label class="field"><span>To</span><input id="to" value="0x5ea1ed0c2b7f4a9e81d3c6b0f27a94e5d8c1b360"></label><label class="field"><span>Amount (tTSR)</span><input id="amt" type="number" value="2.5" step="0.01"></label></div>
+      <div class="grid g2"><label class="field"><span>Tip to miner (tTSR)</span><input id="fee" type="number" value="0.002" step="0.001"></label><label class="field"><span>Sequence</span><input id="ctr" type="number" value="1"></label></div>
+      <button class="btn" id="sign">Seal with both keys</button>
+      <p class="mono muted" id="sMsg" style="margin-top:12px">Keys are made on first use.</p>
+      <div class="fields" id="fields"></div>
+    </div>
+    <div class="card">
+      <h3>Anatomy, one tile ≈ 64 bytes</h3>
+      <div class="anat" id="anat"></div>
+      <div class="key"><span style="--c:#e2b25a">Body</span><span style="--c:#d9774b">ML-DSA-44</span><span style="--c:#2fae86">SLH-DSA</span></div>
+      <div class="grid g2" style="gap:10px;margin-top:18px"><div class="result" id="v1">ML-DSA-44 —</div><div class="result" id="v2">SLH-DSA —</div></div>
+      <div class="cta"><button class="btn ghost sm" id="flip" disabled>Corrupt one byte</button><button class="btn ghost sm" id="fix" disabled>Undo</button></div>
+      <p class="muted" id="verdict" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <section style="padding:72px 0 0;border:0">
+    <div class="eyebrow">Proof of work</div>
+    <h2>Mine a practice block</h2>
+    <p class="lead">A block needs a SHA-256 hash that begins with three zero digits. Change any earlier payment and every block after it turns red.</p>
+    <div class="cta" style="margin:20px 0"><button class="btn" id="mineBtn">Mine next block</button><span class="muted mono" id="tries" style="align-self:center">0 hashes</span></div>
+    <div class="chain" id="chainView"></div>
+  </section>
+
+  <section style="padding:72px 0 0;border:0"><div class="grid g2">
+    <div><div class="eyebrow">Network plan</div><h2>What a node will do</h2>
+      <ul class="list"><li>Keep the full chain and check both signatures on every payment</li><li>Reject a payment whose key id has no reveal on chain</li><li>Mine with SHA-256 on the testnet; a memory-hard function is planned before mainnet</li><li>Pay 5 tTSR per block plus tips</li></ul></div>
+    <div class="term"><div class="bar"><i></i><i></i><i></i>&nbsp;planned CLI</div><pre>tessera keys new        # ML-DSA-44 + SLH-DSA, from 24 words
+tessera keys reveal     # one-time key registration
+tessera pay 0x… 2.5     # 112-byte body, sealed twice
+tessera node --mine     # full node and miner</pre></div>
+  </div></section>
+</div></main>
+<script src="site.js"></script>
+<script type="module">
+import {ml_dsa44} from 'https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.8.0/ml-dsa.js/+esm';
+import {slh_dsa_sha2_128s} from 'https://cdn.jsdelivr.net/npm/@noble/post-quantum@0.8.0/slh-dsa.js/+esm';
+const $=id=>document.getElementById(id);
+let K=null,keyId=null,tx=null,s1=null,s2=null;
+const sha=async u=>new Uint8Array(await crypto.subtle.digest('SHA-256',u));
+/* body: version 1 | chain 2 | keyId 32 | to 20 | amount 16 | tip 8 | seq 8 | expiry 8 | memo 17 = 112 */
+function encode(){const o=new Uint8Array(112),dv=new DataView(o.buffer);let p=0;
+ o[p++]=1;dv.setUint16(p,46631);p+=2;o.set(keyId,p);p+=32;
+ const to=$('to').value.replace(/^0x/,'').padEnd(40,'0').slice(0,40);for(let i=0;i<20;i++)o[p+i]=parseInt(to.substr(i*2,2),16)||0;p+=20;
+ dv.setBigUint64(p+8,BigInt(Math.round(+$('amt').value*1e6)));p+=16;
+ dv.setBigUint64(p,BigInt(Math.round(+$('fee').value*1e6)));p+=8;dv.setBigUint64(p,BigInt(+$('ctr').value||0));p+=8;
+ dv.setBigUint64(p,BigInt(Math.floor(Date.now()/1000)+900));return o}
+function anat(n){const parts=[[112,'#e2b25a'],[2420,'#d9774b'],[7856,'#2fae86']];let h='';
+ parts.forEach(([b,c],i)=>{h+=`<i style="background:${i<n?c:'#2a2622'}"></i>`.repeat(Math.max(1,Math.round(b/64)))});$('anat').innerHTML=h}
+anat(0);
+function fields(){const f=[['version','1 B'],['chain','2 B'],['key id','32 B'],['to','20 B'],['amount','16 B'],['tip','8 B'],['sequence','8 B'],['expiry + memo','25 B']];
+ $('fields').innerHTML=f.map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}
+fields();
+function check(){const a=ml_dsa44.verify(s1,tx,K.a.publicKey),b=slh_dsa_sha2_128s.verify(s2,tx,K.b.publicKey);
+ $('v1').className='result '+(a?'good':'bad');$('v1').textContent='ML-DSA-44 '+(a?'valid':'rejected');
+ $('v2').className='result '+(b?'good':'bad');$('v2').textContent='SLH-DSA '+(b?'valid':'rejected');
+ $('verdict').textContent=a&&b?'Both seals hold. A node would accept it.':'A seal is broken. Every node drops it.'}
+const wait=()=>new Promise(r=>setTimeout(r,30));
+$('sign').onclick=async()=>{$('sign').disabled=true;
+ if(!K){$('sMsg').textContent='Making keys…';await wait();K={a:ml_dsa44.keygen(),b:slh_dsa_sha2_128s.keygen()};
+  const both=new Uint8Array(K.a.publicKey.length+K.b.publicKey.length);both.set(K.a.publicKey);both.set(K.b.publicKey,K.a.publicKey.length);keyId=await sha(both)}
+ tx=encode();anat(1);$('sMsg').textContent='ML-DSA-44…';await wait();
+ let t=performance.now();s1=ml_dsa44.sign(tx,K.a.secretKey);const d1=performance.now()-t;anat(2);
+ $('sMsg').textContent='SLH-DSA (about a second)…';await wait();t=performance.now();s2=slh_dsa_sha2_128s.sign(tx,K.b.secretKey);const d2=performance.now()-t;anat(3);
+ $('sMsg').textContent=`Sealed: ${(112+s1.length+s2.length).toLocaleString('en')} bytes · ML-DSA ${d1|0} ms · SLH-DSA ${d2|0} ms · key id ${RH.hex(keyId).slice(0,12)}…`;
+ check();$('flip').disabled=$('fix').disabled=$('sign').disabled=false};
+$('flip').onclick=()=>{const i=55+(Math.random()*16|0);tx[i]^=1;check();$('verdict').textContent+=` (byte ${i}, the amount)`};
+$('fix').onclick=()=>{tx=encode();check()};
+
+/* PoW demo */
+const DIFF='000';let chain=[],busy=false;
+const shaS=async s=>RH.hex(await sha(new TextEncoder().encode(s)));
+const pl=b=>b.i+'|'+b.prev+'|'+b.data+'|'+b.nonce;
+async function mine(b){let n=0;for(;;){b.nonce=n;const h=await shaS(pl(b));if(h.startsWith(DIFF)){b.hash=h;return n+1}n++;if(n%200===0){$('tries').textContent=n+' hashes';await new Promise(r=>setTimeout(r))}}}
+async function render(){const v=$('chainView');v.innerHTML='';let ok0=true;
+ for(const b of chain){const h=await shaS(pl(b));const ok=ok0&&h===b.hash&&(b.i===0||b.prev===chain[b.i-1].hash);ok0=ok;
+  const d=document.createElement('div');d.className='blk '+(ok?'ok':'broken');
+  d.innerHTML=`<b>#${b.i}</b> ${ok?'sealed':'broken'}<input><div class="h">prev ${b.prev.slice(0,12)}…</div><div class="h">hash ${h.slice(0,12)}…</div><div class="h">nonce ${b.nonce}</div>`;
+  const inp=d.querySelector('input');inp.value=b.data;inp.oninput=e=>{b.data=e.target.value;render()};v.append(d)}}
+async function add(){if(busy)return;busy=true;$('mineBtn').disabled=true;const p=chain.at(-1);
+ const b={i:chain.length,prev:p?p.hash:'0'.repeat(64),data:chain.length?`pay ${(Math.random()*9+1).toFixed(2)} tTSR`:'genesis',nonce:0};
+ const n=await mine(b);chain.push(b);$('tries').textContent=n+' hashes';await render();busy=false;$('mineBtn').disabled=false}
+$('mineBtn').onclick=add;add().then(add);
+</script></body></html>

@@ -1,0 +1,36 @@
+name: Sentinel watch (public)
+
+# Every hour, read the Sentinel on Base mainnet.
+# If it is drained or tripped, open a GitHub issue so everyone watching the repo is told.
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read Sentinel
+        id: s
+        working-directory: packages/watch
+        run: |
+          node -e "import('./src/core.js').then(async m=>{const s=await m.readSentinel();console.log(JSON.stringify(s));require('fs').appendFileSync(process.env.GITHUB_OUTPUT,'alarm='+(s.tripped||s.drained?'yes':'no')+'\n')})"
+      - name: Open an issue if the canary moved
+        if: steps.s.outputs.alarm == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh issue list --label sentinel-alarm --state open --json number -q length)
+          if [ "$open" = "0" ]; then
+            gh label create sentinel-alarm --color B60205 --force
+            gh issue create --label sentinel-alarm --title "Sentinel canary moved: possible ECDSA break" --body "The Tessera Sentinel on Base mainnet was tripped or its canary was drained. Vaults that follow the Sentinel can now be frozen by anyone. Check https://tesseravault.xyz/monitor.html"
+          fi
