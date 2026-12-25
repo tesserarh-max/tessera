@@ -42,6 +42,6 @@ Site: https://tesseravault.xyz (GitHub Pages, `CNAME` in repo). X: @tesseravault
 - Commit with trailers used in this repo; bump a package version before publishing it.
 
 ## Open items
-- Verify the Base contracts on BaseScan (needs a BaseScan API key, or manual).
+- Base contracts are source-verified on BaseScan (workflow `verify-base.yml`, secret ETHERSCAN_API_KEY).
 - Renew the demo vault lease before 24 Jan 2027.
 - Decision (Dec 2026): no new token for the AI agent; it is a Tessera demo and content source only.

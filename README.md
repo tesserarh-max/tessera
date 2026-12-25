@@ -13,6 +13,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/formal_rules-13_proven-2fae86" alt="13 rules proven">
   <img src="https://img.shields.io/badge/contract_tests-27_passing-2fae86" alt="27 tests">
+  <img src="https://img.shields.io/badge/BaseScan-source_verified-2fae86" alt="Source verified on BaseScan">
   <a href="https://www.npmjs.com/package/pqvault-sdk"><img src="https://img.shields.io/npm/v/pqvault-sdk?label=pqvault-sdk&color=d9774b" alt="npm"></a>
   <img src="https://img.shields.io/badge/license-MIT-b3a99c" alt="MIT">
 </p>
