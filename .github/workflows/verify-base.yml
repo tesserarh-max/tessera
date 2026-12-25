@@ -1,0 +1,40 @@
+name: Verify contracts on BaseScan
+
+# Publishes the source of the five Base contracts on basescan.org.
+# Needs the repository secret ETHERSCAN_API_KEY (a free key from etherscan.io works for Base).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    env:
+      ETHERSCAN_API_KEY: ${{ secrets.ETHERSCAN_API_KEY }}
+      SENTINEL: '0x5ac83C50e67205C8539beeaE2c90Efa29D014daA'
+      FACTORY: '0xeD0d32bB068988B1c88cD020Bd72e2d9dc944A40'
+      REGISTRY: '0x3d0d66F7261263f3F1679DdfFba0C0383958CA54'
+      SUBFACTORY: '0x89425Ac38383D18d6E64CcB98877C835DBaFFD93'
+      QUANTUM: '0x5a16f2698FD8c9690aff0b9B1eb19a89a7410baF'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - name: Check the key is set
+        run: test -n "$ETHERSCAN_API_KEY" || { echo "Add the repository secret ETHERSCAN_API_KEY first"; exit 1; }
+      - name: Build
+        run: forge build
+      - name: Verify
+        run: |
+          fail=0
+          v() { forge verify-contract --chain 8453 --watch --etherscan-api-key "$ETHERSCAN_API_KEY" "$@" || fail=1; }
+          v "$SENTINEL" src/Sentinel.sol:Sentinel --constructor-args "$(cast abi-encode 'constructor(address[],uint96[],uint8[])' '[]' '[]' '[]')"
+          v "$FACTORY" src/TesseraFactory.sol:TesseraFactory --constructor-args "$(cast abi-encode 'constructor(address)' "$SENTINEL")"
+          v "$REGISTRY" src/IdentityRegistry.sol:IdentityRegistry
+          v "$SUBFACTORY" src/SubVault.sol:SubVaultFactory
+          v "$QUANTUM" src/QuantumCheck.sol:QuantumCheck --constructor-args "$(cast abi-encode 'constructor(address,address)' "$FACTORY" "$SUBFACTORY")"
+          exit $fail
