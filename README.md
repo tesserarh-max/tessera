@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tesseravault.xyz"><img src="brand/kit/banner.png" alt="Tessera — Every key, set in stone" width="100%"></a>
+  <a href="https://tesseravault.xyz"><img src="brand/kit/banner.jpg" alt="Tessera — Every key, set in stone" width="100%"></a>
 </p>
 
 <h1 align="center">Tessera</h1>
@@ -42,8 +42,8 @@ Tessera adds a **second, post-quantum key** next to your wallet. Every owner com
 | 🐤 | **[Sentinel](https://tesseravault.xyz/monitor.html)** | A funded canary, checked hourly. If it moves, vaults can freeze before funds are touched. |
 
 <p align="center">
-  <img src="brand/kit/screen-scanner.png" width="49%" alt="Scanner">
-  <img src="brand/kit/screen-vault.png" width="49%" alt="Vault">
+  <img src="brand/kit/screen-scanner.jpg" width="49%" alt="Scanner">
+  <img src="brand/kit/screen-vault.jpg" width="49%" alt="Vault">
 </p>
 
 ## Start in 2 minutes
