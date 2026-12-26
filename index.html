@@ -213,7 +213,12 @@
     <div class="card"><b>Kill switch</b><p class="muted">Sentinel freezes the vault, the agent stops</p></div>
   </div>
   <div class="cta" style="margin-top:20px"><a class="btn" href="agent.html">Test the leash</a><a class="btn ghost" href="docs.html#ai-agent">Run your own</a></div>
-  <p class="note" style="margin-top:14px">Tessera has no official token yet. Any launch and its contract address will be announced only on this site and @tesseravault, at the same time. Treat any other token using the Tessera name as unofficial.</p>
+</div></section>
+
+<section id="token"><div class="wrap grid g2" style="align-items:center">
+  <div><div class="eyebrow">$TSRA</div><h2>The Tessera token, live on Base.</h2><p class="lead">Launched on Clanker on December 26, 2026. This is the only official contract.</p>
+    <div class="card" style="margin-top:20px"><div class="muted">Contract address</div><p class="mono" id="ca" style="overflow-wrap:anywhere;margin:6px 0 14px">0x547dcAe6D7533785eE68127319cB37ba43b7cCCc</p><div class="cta"><button class="btn sm" id="caCopy">Copy address</button><a class="btn ghost sm" href="https://basescan.org/token/0x547dcAe6D7533785eE68127319cB37ba43b7cCCc" target="_blank" rel="noopener">BaseScan</a><a class="btn ghost sm" href="https://www.clanker.world/clanker/0x547dcAe6D7533785eE68127319cB37ba43b7cCCc" target="_blank" rel="noopener">Clanker</a></div></div></div>
+  <div class="card"><h3>On chain</h3><dl class="kv" style="margin-top:8px"><dt>Name</dt><dd>Tessera Vault (TSRA)</dd><dt>Network</dt><dd>Base mainnet (8453)</dd><dt>Supply</dt><dd>1,000,000,000, fixed</dd><dt>Tax</dt><dd>2.5% buy, 2.5% sell</dd><dt>Liquidity</dt><dd>Uniswap v4, cannot be removed</dd><dt>Product</dt><dd>Free to use, with or without the token</dd></dl></div>
 </div></section>
 
 <section><div class="wrap">
@@ -234,7 +239,7 @@
     <details><summary>Can a quantum computer take my coins today?</summary><p>No known machine can. The risk is that keys made public now stay public until one can.</p></details>
     <details><summary>How does the scanner know my key is public?</summary><p>An address that has sent a transaction, or set an EIP-7702 delegation, has published its key. The scanner reads the nonce and code over RPC.</p></details>
     <details><summary>Who holds my keys?</summary><p>You do. Post-quantum keys are made in your browser and never leave it.</p></details>
-    <details><summary>How is it checked?</summary><p>Every feature ran live on testnet first, 13 rules are formally proven, and every test and transaction is public on the <a href="report.html">test report</a> and <a href="proof.html">proof</a> pages. An external audit is the next milestone. Want to practise first? <a href="try.html">Try it free on testnet</a>.</p></details>
+    <details><summary>How is it checked?</summary><p>Every feature ran live on testnet first, 13 rules are formally proven, and every test and transaction is public on the <a href="report.html">test report</a> and <a href="proof.html">proof</a> pages. An external audit is the next milestone. Want to practise first? <a href="try.html">Try the free demo vault</a>.</p></details>
   </div>
 </div></section>
 
@@ -242,6 +247,7 @@
 <script src="mosaic.js"></script>
 <script src="motion.js" defer></script>
 <script type="module" src="robot.js"></script>
+<script>document.getElementById('caCopy').onclick=()=>navigator.clipboard.writeText(document.getElementById('ca').textContent.trim()).then(()=>RH.toast('Copied')).catch(()=>RH.toast('Copy failed'));</script>
 <script>
 {
 const $=s=>document.querySelector(s);

@@ -141,7 +141,7 @@ cd packages/mcp && node test/smoke.mjs
 
 ## History
 
-Tessera started on Robinhood Chain and moved to Base on 25 Dec 2026, where every contract was redeployed. An earlier TSRA token exists on Robinhood Chain (`0x8579C84e71999e728CEF282401EcC4a4D50DB74f`); it is not the Base token. The only official $TSRA contract is the one announced on [tesseravault.xyz](https://tesseravault.xyz).
+Tessera started on Robinhood Chain and moved to Base on 25 Dec 2026, where every contract was redeployed. An earlier TSRA token exists on Robinhood Chain (`0x8579C84e71999e728CEF282401EcC4a4D50DB74f`); it is not the Base token. The only official $TSRA contract is `0x547dcAe6D7533785eE68127319cB37ba43b7cCCc` on Base, launched on Clanker on 26 Dec 2026.
 
 ## Release
 

@@ -37,7 +37,7 @@ Site: https://tesseravault.xyz (GitHub Pages, `CNAME` in repo). X: @tesseravault
 ## Rules
 - Never commit or paste private keys, API tokens or passwords. Deploy keys stay off the repo; npm publishing uses the GitHub secret only.
 - Keep wording positive but accurate. Mark unbuilt features "Planned". No price or profit promises.
-- No official token contract address is listed anywhere until the owner announces one. Do not hide or rewrite the history of past token events.
+- Official $TSRA on Base: `0x547dcAe6D7533785eE68127319cB37ba43b7cCCc` (Clanker v5, launched 2026-12-26, 2.5% buy and sell tax, creator `0x7f55F04df5582c47E0715520b2cB3A7d2F194Df2`). List no other address as official. Do not hide or rewrite the history of past token events.
 - Mainnet contracts are not externally audited yet; say so where it matters.
 - Commit with trailers used in this repo; bump a package version before publishing it.
 
